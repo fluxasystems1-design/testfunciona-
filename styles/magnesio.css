@@ -1,0 +1,13 @@
+.theme-magnesio {
+  --color-test: #0f7b5e;
+  --color-test-dark: #0a5c45;
+  --color-test-light: #e8f5ee;
+  --color-test-secondary: #0a5c45;
+  --color-result-bg: #e8f5ee;
+}
+
+.magnesio-cover {
+  --cover-color: #0f7b5e;
+  --cover-color-dark: #0a5c45;
+  --cover-overlay: rgba(15, 123, 94, 0.82);
+}
