@@ -2,8 +2,551 @@
 
 import { useEffect, useState } from 'react'
 
+import MagnesioBeamsBackground from '../ui/MagnesioBeamsBackground'
+
 const DEFAULT_LEGAL =
-  'Herramienta educativa. No reemplaza diagnóstico profesional. Tus datos se usan solo para coordinar seguimiento con el Dr. Bello al enviar WhatsApp.'
+  'Herramienta educativa. No reemplaza diagnóstico profesional. Tus datos se usan solo para coordinar seguimiento con el Dr. Bello al indicar tu correo electrónico.'
+
+/** Panel de texto coverTheme neon-dark (referencia clínica premium). */
+const REF_PANEL_BG = '#050F2E'
+
+const DEFAULT_MAGNESIO_SUBTITLE_KEYS = ['75%', 'subóptimos', 'magnesio']
+
+function splitSubtitleWithHighlights(text, highlightKeys, cyan) {
+  if (!text) return null
+  if (!highlightKeys || highlightKeys.length === 0) {
+    return (
+      <span style={{ color: 'rgba(255,255,255,0.65)' }}>{text}</span>
+    )
+  }
+  const escaped = highlightKeys.map((k) =>
+    String(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  )
+  const re = new RegExp(`(${escaped.join('|')})`, 'gi')
+  const parts = text.split(re)
+  return (
+    <span style={{ color: 'rgba(255,255,255,0.65)' }}>
+      {parts.map((part, i) => {
+        if (!part) return null
+        const hit = highlightKeys.some(
+          (k) => part.toLowerCase() === String(k).toLowerCase()
+        )
+        return hit ? (
+          <span key={i} style={{ color: cyan, fontWeight: 700 }}>
+            {part}
+          </span>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      })}
+    </span>
+  )
+}
+
+function renderNeonHeadlineBlock(headline, cyan, isDesktop) {
+  if (!headline) return null
+  const segments = headline.split(',').map((s) => s.trim()).filter(Boolean)
+  const titleSize = isDesktop
+    ? 'clamp(28px, 2.8vw, 48px)'
+    : 'clamp(26px, 7.5vw, 40px)'
+  const base = {
+    margin: isDesktop ? '0 0 10px' : '0 0 8px',
+    fontWeight: 900,
+    lineHeight: isDesktop ? 1.04 : 1.08,
+    letterSpacing: '-0.03em',
+    fontStyle: 'normal',
+    fontSize: titleSize,
+    animation: isDesktop
+      ? 'entrarDerecha 0.7s cubic-bezier(0.22,1,0.36,1) 0.35s both'
+      : 'subirFade 0.7s ease 0.55s both',
+  }
+  if (segments.length < 2) {
+    return (
+      <p style={{ ...base, color: '#fff' }}>{headline}</p>
+    )
+  }
+  return (
+    <p style={base}>
+      <span style={{ color: '#fff', display: 'block' }}>{segments[0]},</span>
+      <span
+        style={{
+          color: cyan,
+          display: 'block',
+          textShadow: '0 0 28px rgba(0,229,255,0.28)',
+        }}
+      >
+        {segments.slice(1).join(', ')}
+      </span>
+    </p>
+  )
+}
+
+function NeonMedicalTextColumn({
+  variant,
+  data,
+  headline,
+  legal,
+  coverLogoSrc,
+  coverLogoAlt,
+  handleStartClick,
+  cyan,
+  mobileLogoFloated = false,
+}) {
+  const isDesktop = variant === 'desktop'
+  const topPillars =
+    Array.isArray(data.coverTopPillars) && data.coverTopPillars.length > 0
+      ? data.coverTopPillars
+      : []
+  const subtitleKeys =
+    Array.isArray(data.coverSubtituloHighlights) &&
+    data.coverSubtituloHighlights.length > 0
+      ? data.coverSubtituloHighlights
+      : data.id === 'magnesio'
+        ? DEFAULT_MAGNESIO_SUBTITLE_KEYS
+        : []
+  const subtitle = data.coverSubtitulo ?? ''
+
+  const ctaLabel = data.coverCtaLabel ?? 'Hacer diagnóstico'
+
+  const btnNeonGlow = isDesktop
+    ? 'inset 0 1px 0 rgba(255,255,255,0.08), 0 0 22px rgba(251, 0, 148, 0.12), 0 0 36px rgba(0, 100, 200, 0.07), 0 10px 32px rgba(0,0,0,0.5)'
+    : 'inset 0 1px 0 rgba(255,255,255,0.08), 0 0 40px rgba(251, 0, 148, 0.22), 0 0 60px rgba(0, 80, 255, 0.12), 0 10px 36px rgba(0,0,0,0.45)'
+
+  const btnNeonBase = {
+    border: 'none',
+    background: '#000000',
+    color: '#ffffff',
+    borderRadius: '50px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+    cursor: 'pointer',
+    transition: 'all 0.2s ease',
+    touchAction: 'manipulation',
+    position: 'relative',
+    zIndex: 10,
+    overflow: 'visible',
+    boxShadow: btnNeonGlow,
+    width: isDesktop ? 'max-content' : '100%',
+    maxWidth: '100%',
+    justifyContent: isDesktop ? 'flex-start' : 'space-between',
+    padding: isDesktop ? '14px 18px 14px 26px' : '14px 16px 14px 20px',
+    animation: 'subirFade 0.7s ease 0.78s both',
+  }
+
+  const onBtnOver = (e) => {
+    e.currentTarget.style.background = '#141416'
+    e.currentTarget.style.boxShadow = isDesktop
+      ? 'inset 0 1px 0 rgba(255,255,255,0.1), 0 0 30px rgba(251, 0, 148, 0.16), 0 0 44px rgba(0, 120, 255, 0.1), 0 12px 36px rgba(0,0,0,0.52)'
+      : 'inset 0 1px 0 rgba(255,255,255,0.1), 0 0 48px rgba(251, 0, 148, 0.28), 0 0 72px rgba(0, 120, 255, 0.18), 0 14px 40px rgba(0,0,0,0.5)'
+    e.currentTarget.style.transform = 'scale(1.02)'
+    e.currentTarget.style.transition = 'all 0.2s ease'
+  }
+  const onBtnOut = (e) => {
+    e.currentTarget.style.background = '#000000'
+    e.currentTarget.style.boxShadow = btnNeonGlow
+    e.currentTarget.style.transform = 'scale(1)'
+    e.currentTarget.style.transition = 'all 0.2s ease'
+  }
+
+  const hideMobileLogoInFlow =
+    mobileLogoFloated && !isDesktop && Boolean(coverLogoSrc)
+  const showLogoRow = !hideMobileLogoInFlow || topPillars.length > 0
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        zIndex: 2,
+        width: '100%',
+        maxWidth: isDesktop ? '520px' : '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        textAlign: 'left',
+        boxSizing: 'border-box',
+        ...(hideMobileLogoInFlow
+          ? { paddingTop: 'clamp(56px, 16vw, 96px)' }
+          : {}),
+      }}
+    >
+      {showLogoRow ? (
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: topPillars.length > 0 ? 'flex-start' : 'center',
+          gap: isDesktop ? '8px 12px' : '6px 10px',
+          marginBottom:
+            topPillars.length > 0
+              ? isDesktop
+                ? '16px'
+                : '10px'
+              : isDesktop
+                ? '0px'
+                : '4px',
+          lineHeight: topPillars.length === 0 ? 0 : undefined,
+          width: '100%',
+          animation: isDesktop
+            ? 'entrarDerecha 0.7s cubic-bezier(0.22,1,0.36,1) 0.2s both'
+            : 'subirFade 0.7s ease 0.4s both',
+        }}
+      >
+        {coverLogoSrc && (!hideMobileLogoInFlow || topPillars.length > 0) ? (
+          <img
+            src={coverLogoSrc}
+            alt={coverLogoAlt || 'Logo'}
+            style={{
+              maxHeight:
+                topPillars.length > 0
+                  ? isDesktop
+                    ? 120
+                    : 104
+                  : isDesktop
+                    ? 'min(284px, 48vh)'
+                    : 'min(168px, 30vh)',
+              height: 'auto',
+              width: 'auto',
+              maxWidth:
+                topPillars.length > 0
+                  ? isDesktop
+                    ? 'min(400px, 52vw)'
+                    : 'min(340px, 88vw)'
+                  : isDesktop
+                    ? 'min(520px, 96%)'
+                    : 'min(92vw, 360px)',
+              objectFit: 'contain',
+              border: 'none',
+              borderRadius: 0,
+              flexShrink: 0,
+              display: 'block',
+              margin:
+                topPillars.length > 0
+                  ? 0
+                  : isDesktop
+                    ? '0 0 -10px 0'
+                    : '0 0 -4px 0',
+              boxSizing: 'border-box',
+            }}
+          />
+        ) : null}
+        {coverLogoSrc && topPillars.length > 0 ? (
+          <div
+            style={{
+              width: '1px',
+              height: isDesktop ? 64 : 56,
+              background: 'rgba(255,255,255,0.22)',
+              flexShrink: 0,
+            }}
+            aria-hidden
+          />
+        ) : null}
+        {topPillars.length > 0 ? (
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: '10px 18px',
+              flex: '1 1 140px',
+              minWidth: 0,
+            }}
+          >
+            {topPillars.map((p) => (
+              <div
+                key={p.etiqueta}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                <span style={{ fontSize: isDesktop ? 15 : 13 }}>{p.icono}</span>
+                <span
+                  style={{
+                    fontSize: isDesktop ? 8 : 7,
+                    fontWeight: 800,
+                    color: '#fff',
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    lineHeight: 1.25,
+                    maxWidth: isDesktop ? 120 : 100,
+                  }}
+                >
+                  {p.etiqueta}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+      ) : null}
+
+      {data.coverBadge ? (
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            background: 'rgba(255,255,255,0.08)',
+            border: `1px solid ${cyan}`,
+            borderRadius: '99px',
+            padding: isDesktop ? '5px 12px' : '6px 14px',
+            marginBottom: isDesktop ? '12px' : '8px',
+            marginTop:
+              topPillars.length > 0
+                ? undefined
+                : hideMobileLogoInFlow
+                  ? 0
+                  : isDesktop
+                    ? -10
+                    : -8,
+            alignSelf: 'flex-start',
+            animation: isDesktop
+              ? 'entrarDerecha 0.7s cubic-bezier(0.22,1,0.36,1) 0.28s both'
+              : 'subirFade 0.7s ease 0.52s both',
+          }}
+        >
+          <span style={{ fontSize: '14px' }}>🧠</span>
+          <span
+            style={{
+              fontSize: '10px',
+              fontWeight: 800,
+              color: cyan,
+              letterSpacing: '1.6px',
+              textTransform: 'uppercase',
+            }}
+          >
+            {data.coverBadge}
+          </span>
+        </div>
+      ) : null}
+
+      {renderNeonHeadlineBlock(headline, cyan, isDesktop)}
+
+      {subtitle ? (
+        <p
+          style={{
+            margin: isDesktop ? '0 0 14px' : '0 0 10px',
+            fontSize: isDesktop ? 15 : 14,
+            lineHeight: isDesktop ? 1.45 : 1.5,
+            fontWeight: 500,
+            animation: isDesktop
+              ? 'entrarDerecha 0.7s cubic-bezier(0.22,1,0.36,1) 0.42s both'
+              : 'subirFade 0.7s ease 0.6s both',
+          }}
+        >
+          {splitSubtitleWithHighlights(subtitle, subtitleKeys, cyan)}
+        </p>
+      ) : null}
+
+      {data.coverBenefits ? (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: isDesktop ? '8px' : '8px',
+            margin: isDesktop ? '0 0 14px' : '0 0 10px',
+            animation: 'subirFade 0.7s ease 0.68s both',
+          }}
+        >
+          {data.coverBenefits.map((b) => (
+            <div
+              key={b.titulo}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: isDesktop ? '10px' : '12px',
+              }}
+            >
+              <div
+                style={{
+                  width: isDesktop ? 34 : 40,
+                  height: isDesktop ? 34 : 40,
+                  borderRadius: '50%',
+                  border: `1.5px solid ${cyan}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: isDesktop ? '14px' : '16px',
+                  flexShrink: 0,
+                  background: 'rgba(0,229,255,0.07)',
+                }}
+              >
+                {b.icono}
+              </div>
+              <div>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: isDesktop ? 12 : 11,
+                    fontWeight: 800,
+                    color: '#fff',
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {b.titulo}
+                </p>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 11,
+                    color: 'rgba(255,255,255,0.55)',
+                    lineHeight: 1.35,
+                  }}
+                >
+                  {b.desc}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      <div
+        className={`cover-neon-cta-rainbow-outer${isDesktop ? ' cover-neon-cta-rainbow-outer--desktop' : ''}`}
+        style={{
+          width: isDesktop ? 'max-content' : '100%',
+          maxWidth: '100%',
+          alignSelf: isDesktop ? 'flex-start' : 'stretch',
+          boxSizing: 'border-box',
+          display: isDesktop ? 'inline-flex' : 'block',
+          minWidth: 0,
+        }}
+      >
+        <button
+          type="button"
+          className="cover-neon-cta-rainbow-inner"
+          onClick={handleStartClick}
+          style={btnNeonBase}
+          onMouseOver={onBtnOver}
+          onMouseOut={onBtnOut}
+        >
+          <span
+            style={{
+              color: '#ffffff',
+              fontSize: isDesktop ? 12 : 11,
+              fontWeight: 900,
+              letterSpacing: '2.2px',
+              textTransform: 'uppercase',
+              whiteSpace: 'nowrap',
+              flex: isDesktop ? '0 0 auto' : '1 1 auto',
+              minWidth: 0,
+              textAlign: 'left',
+            }}
+          >
+            {ctaLabel}
+          </span>
+          <span
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: '50%',
+              background: '#ffffff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <CtaArrow strokeColor="#000000" />
+          </span>
+        </button>
+      </div>
+
+      {data.coverFirma ? (
+        <p
+          style={{
+            fontSize: 12,
+            color: 'rgba(255,255,255,0.85)',
+            marginTop: isDesktop ? 14 : 10,
+            marginBottom: 0,
+            fontStyle: 'italic',
+            textAlign: 'center',
+            alignSelf: 'center',
+            maxWidth: 440,
+            lineHeight: 1.45,
+            animation: 'subirFade 0.7s ease 0.95s both',
+          }}
+        >
+          <span style={{ color: cyan }}>❤️</span>{' '}
+          <span style={{ color: 'rgba(255,255,255,0.88)' }}>{data.coverFirma}</span>
+        </p>
+      ) : null}
+
+      <div
+        style={{
+          marginTop: isDesktop ? 14 : 10,
+          paddingTop: isDesktop ? 10 : 8,
+          borderTop: '1px solid rgba(255,255,255,0.12)',
+          display: 'flex',
+          flexDirection: isDesktop ? 'row' : 'column',
+          gap: isDesktop ? 14 : 8,
+          alignItems: isDesktop ? 'flex-start' : 'stretch',
+          justifyContent: 'space-between',
+          animation: 'subirFade 0.7s ease 1s both',
+        }}
+      >
+        <div
+          style={{
+            flex: '1 1 auto',
+            minWidth: 0,
+            display: 'flex',
+            gap: 8,
+            alignItems: 'flex-start',
+          }}
+        >
+          <span style={{ fontSize: 14, flexShrink: 0, opacity: 0.75 }} aria-hidden>
+            🛡️
+          </span>
+          <p
+            style={{
+              margin: 0,
+              fontSize: 9,
+              color: 'rgba(255,255,255,0.38)',
+              lineHeight: 1.45,
+            }}
+          >
+            {legal}
+          </p>
+        </div>
+        <div
+          style={{
+            textAlign: isDesktop ? 'right' : 'center',
+            flexShrink: 0,
+          }}
+        >
+          <p
+            style={{
+              margin: 0,
+              fontFamily: 'Georgia, "Times New Roman", serif',
+              fontStyle: 'italic',
+              color: '#fff',
+              fontSize: isDesktop ? 22 : 20,
+              lineHeight: 1.1,
+            }}
+          >
+            Dr. Bello
+          </p>
+          <p
+            style={{
+              margin: '4px 0 0',
+              fontSize: 9,
+              fontWeight: 700,
+              letterSpacing: '0.14em',
+              color: 'rgba(255,255,255,0.65)',
+              textTransform: 'uppercase',
+            }}
+          >
+            Medicina funcional
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 /** Degradado solo en el borde derecho del panel foto: menos “corte” sobre el sujeto. */
 const OVERLAY_DESKTOP = `linear-gradient(to right,
@@ -13,8 +556,7 @@ const OVERLAY_DESKTOP = `linear-gradient(to right,
   rgba(15,123,94,0.28) 86%,
   rgba(15,123,94,0.52) 100%)`
 
-const COVER_STYLES = (
-  <style>{`
+const COVER_CSS = `
   @keyframes flotar {
     0%   { transform: translateY(0px); }
     50%  { transform: translateY(-10px); }
@@ -51,6 +593,12 @@ const COVER_STYLES = (
     0%   { box-shadow: 0 0 0 0 rgba(255,255,255,0.5); }
     70%  { box-shadow: 0 0 0 12px rgba(255,255,255,0); }
     100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+  }
+
+  @keyframes pulsarBotonCyan {
+    0%   { box-shadow: 0 0 0 0 rgba(0,229,255,0.45); }
+    70%  { box-shadow: 0 0 0 14px rgba(0,229,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,229,255,0); }
   }
 
   @keyframes revelarFoto {
@@ -125,10 +673,64 @@ const COVER_STYLES = (
     100% { transform: translateX(300%) rotate(25deg); opacity: 0; }
   }
 
+  @keyframes beamsOverlayPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.92; }
+  }
+
+  /* CTA magnesio: contenedor = borde arcoíris animado; botón interior = negro sólido. */
+  .cover-neon-cta-rainbow-outer {
+    border-radius: 999px;
+    padding: 3px;
+    background: linear-gradient(
+      45deg,
+      #fb0094,
+      #a000ff,
+      #0000ff,
+      #00c8ff,
+      #00ff88,
+      #ffff00,
+      #ff6600,
+      #ff0000,
+      #fb0094,
+      #0000ff,
+      #00ffcc,
+      #ff00aa
+    );
+    background-size: 400% 400%;
+    animation: rainbowCtaBorder 20s linear infinite;
+    box-shadow:
+      0 0 22px rgba(0, 200, 255, 0.14),
+      0 0 38px rgba(251, 0, 148, 0.1);
+  }
+  .cover-neon-cta-rainbow-outer--desktop {
+    box-shadow:
+      0 0 16px rgba(0, 180, 220, 0.1),
+      0 0 28px rgba(251, 0, 148, 0.07);
+  }
+  button.cover-neon-cta-rainbow-inner {
+    border: none !important;
+    border-radius: 999px;
+    box-sizing: border-box;
+  }
+
+  @keyframes rainbowCtaBorder {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     * { animation-duration: 0.01ms !important; }
+    .cover-neon-cta-rainbow-outer,
+    .cover-neon-cta-rainbow-outer--desktop {
+      animation: none !important;
+    }
   }
-`}</style>
+`
+
+const COVER_STYLES = (
+  <style dangerouslySetInnerHTML={{ __html: COVER_CSS }} suppressHydrationWarning />
 )
 
 function CtaArrow({ strokeColor }) {
@@ -150,6 +752,138 @@ function CtaArrow({ strokeColor }) {
   )
 }
 
+/** CTA con borde arcoíris animado (mismo bloque que portada magnesio). */
+function CoverRainbowCtaButton({ isDesktop, onClick, label = 'Iniciar test' }) {
+  const btnNeonGlow = isDesktop
+    ? 'inset 0 1px 0 rgba(255,255,255,0.08), 0 0 22px rgba(251, 0, 148, 0.12), 0 0 36px rgba(0, 100, 200, 0.07), 0 10px 32px rgba(0,0,0,0.5)'
+    : 'inset 0 1px 0 rgba(255,255,255,0.08), 0 0 40px rgba(251, 0, 148, 0.22), 0 0 60px rgba(0, 80, 255, 0.12), 0 10px 36px rgba(0,0,0,0.45)'
+
+  const btnNeonBase = {
+    border: 'none',
+    background: '#000000',
+    color: '#ffffff',
+    borderRadius: '50px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+    cursor: 'pointer',
+    transition: 'all 0.2s ease',
+    touchAction: 'manipulation',
+    position: 'relative',
+    zIndex: 10,
+    overflow: 'visible',
+    boxShadow: btnNeonGlow,
+    width: isDesktop ? 'max-content' : '100%',
+    maxWidth: '100%',
+    justifyContent: isDesktop ? 'flex-start' : 'space-between',
+    padding: isDesktop ? '14px 18px 14px 26px' : '14px 16px 14px 20px',
+    animation: 'subirFade 0.7s ease 0.78s both',
+  }
+
+  const onBtnOver = (e) => {
+    e.currentTarget.style.background = '#141416'
+    e.currentTarget.style.boxShadow = isDesktop
+      ? 'inset 0 1px 0 rgba(255,255,255,0.1), 0 0 30px rgba(251, 0, 148, 0.16), 0 0 44px rgba(0, 120, 255, 0.1), 0 12px 36px rgba(0,0,0,0.52)'
+      : 'inset 0 1px 0 rgba(255,255,255,0.1), 0 0 48px rgba(251, 0, 148, 0.28), 0 0 72px rgba(0, 120, 255, 0.18), 0 14px 40px rgba(0,0,0,0.5)'
+    e.currentTarget.style.transform = 'scale(1.02)'
+    e.currentTarget.style.transition = 'all 0.2s ease'
+  }
+  const onBtnOut = (e) => {
+    e.currentTarget.style.background = '#000000'
+    e.currentTarget.style.boxShadow = btnNeonGlow
+    e.currentTarget.style.transform = 'scale(1)'
+    e.currentTarget.style.transition = 'all 0.2s ease'
+  }
+
+  return (
+    <div
+      className={`cover-neon-cta-rainbow-outer${isDesktop ? ' cover-neon-cta-rainbow-outer--desktop' : ''}`}
+      style={{
+        width: isDesktop ? 'max-content' : '100%',
+        maxWidth: '100%',
+        alignSelf: isDesktop ? 'flex-start' : 'stretch',
+        boxSizing: 'border-box',
+        display: isDesktop ? 'inline-flex' : 'block',
+        minWidth: 0,
+      }}
+    >
+      <button
+        type="button"
+        className="cover-neon-cta-rainbow-inner"
+        onClick={onClick}
+        style={btnNeonBase}
+        onMouseOver={onBtnOver}
+        onMouseOut={onBtnOut}
+      >
+        <span
+          style={{
+            color: '#ffffff',
+            fontSize: isDesktop ? 12 : 11,
+            fontWeight: 900,
+            letterSpacing: '2.2px',
+            textTransform: 'uppercase',
+            whiteSpace: 'nowrap',
+            flex: isDesktop ? '0 0 auto' : '1 1 auto',
+            minWidth: 0,
+            textAlign: 'left',
+          }}
+        >
+          {label}
+        </span>
+        <span
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: '50%',
+            background: '#ffffff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <CtaArrow strokeColor="#000000" />
+        </span>
+      </button>
+    </div>
+  )
+}
+
+function CoverLogoBlock({ src, alt, isNeonDark, alignSelf, maxHeight }) {
+  if (!src) return null
+  return (
+    <div
+      style={{
+        marginBottom: '20px',
+        alignSelf,
+        animation: 'subirFade 0.7s ease 0.32s both',
+      }}
+    >
+      <img
+        src={src}
+        alt={alt}
+        style={{
+          display: 'block',
+          height: 'auto',
+          width: 'auto',
+          maxHeight,
+          maxWidth: 'min(360px, 90vw)',
+          objectFit: 'contain',
+          ...(isNeonDark
+            ? {
+                borderRadius: 0,
+                boxShadow: 'none',
+              }
+            : {
+                borderRadius: '50%',
+                boxShadow: '0 2px 14px rgba(0,0,0,0.18)',
+              }),
+        }}
+      />
+    </div>
+  )
+}
+
 const PARTICLES = [
   { w: 7, h: 7, top: '12%', left: '18%', anim: 'particula1', dur: '5s', delay: '0s' },
   { w: 4, h: 4, top: '68%', left: '12%', anim: 'particula2', dur: '6s', delay: '0.6s' },
@@ -163,7 +897,10 @@ const PARTICLES = [
   { w: 4, h: 4, top: '30%', left: '5%', anim: 'particula1', dur: '6.5s', delay: '1.2s' },
 ]
 
-function PanelRayosDeLuz() {
+function PanelRayosDeLuz({ neon }) {
+  const a = neon ? 'rgba(0,229,255,0.09)' : 'rgba(255,255,255,0.06)'
+  const b = neon ? 'rgba(0,229,255,0.055)' : 'rgba(255,255,255,0.04)'
+  const c = neon ? 'rgba(0,229,255,0.07)' : 'rgba(255,255,255,0.05)'
   return (
     <div
       style={{
@@ -181,7 +918,7 @@ function PanelRayosDeLuz() {
           left: '-10%',
           width: '40%',
           height: '160%',
-          background: 'rgba(255,255,255,0.06)',
+          background: a,
           animation: 'rayoLuz1 7s ease-in-out 0s infinite',
           borderRadius: '50%',
           pointerEvents: 'none',
@@ -194,7 +931,7 @@ function PanelRayosDeLuz() {
           left: '-10%',
           width: '18%',
           height: '160%',
-          background: 'rgba(255,255,255,0.04)',
+          background: b,
           animation: 'rayoLuz2 7s ease-in-out 1.2s infinite',
           borderRadius: '50%',
           pointerEvents: 'none',
@@ -207,7 +944,7 @@ function PanelRayosDeLuz() {
           left: '-10%',
           width: '10%',
           height: '160%',
-          background: 'rgba(255,255,255,0.05)',
+          background: c,
           animation: 'rayoLuz3 7s ease-in-out 2.8s infinite',
           borderRadius: '50%',
           pointerEvents: 'none',
@@ -236,20 +973,6 @@ export default function TestCover({ data, onStart, onIniciar }) {
     setSaliendo(true)
   }
 
-  const color = data.colorPrimario || '#5B3FBF'
-  const colorSecundario = data.colorSecundario ?? color
-  const desktopBtnAnim =
-    'subirFade 0.7s ease 0.7s both, pulsarBoton 2.5s ease 2s infinite'
-
-  const handleMouseMove = (e) => {
-    const x = (e.clientX / window.innerWidth - 0.5) * 10
-    const y = (e.clientY / window.innerHeight - 0.5) * 6
-    const foto = document.getElementById('cover-foto')
-    if (foto) {
-      foto.style.backgroundPosition = `calc(50% + ${x}px) calc(50% + ${y}px)`
-    }
-  }
-
   const coverImgMobile =
     data.coverImagen != null && data.coverImagen !== ''
       ? data.coverImagen
@@ -261,6 +984,15 @@ export default function TestCover({ data, onStart, onIniciar }) {
     data.coverImagen != null && data.coverImagen !== ''
       ? data.coverImagen
       : data.coverFoto || ''
+
+  const coverLogoSrc =
+    typeof data.coverLogo === 'string' && data.coverLogo.trim() !== ''
+      ? data.coverLogo.trim()
+      : null
+  const coverLogoAlt =
+    typeof data.coverLogoAlt === 'string' && data.coverLogoAlt.trim() !== ''
+      ? data.coverLogoAlt.trim()
+      : 'Logo'
 
   const btnMobile = {
     border: '2px solid rgba(255,255,255,0.85)',
@@ -306,6 +1038,141 @@ export default function TestCover({ data, onStart, onIniciar }) {
     flexShrink: 0,
   }
 
+  const color = data.colorPrimario || '#5B3FBF'
+  const colorSecundario = data.colorSecundario ?? color
+
+  const isNeonDarkCover = data.coverTheme === 'neon-dark'
+  const coverSolidCta = Boolean(data.coverSolidCta)
+  const coverRainbowCta = Boolean(data.coverRainbowCta)
+  const solidCtaStyle = isNeonDarkCover || coverSolidCta
+  const CYAN = data.coverAcento ?? '#00E5FF'
+  const NAVY = data.coverFondo ?? '#050A1A'
+  const ctaRingColor = isNeonDarkCover
+    ? CYAN
+    : data.coverAcento ?? '#00E5FF'
+  /** Mismo brillo cyan que magnesio en portadas con CTA sólida (no neon). */
+  const ctaMobileBoxShadow =
+    '0 0 22px rgba(0,229,255,0.38), 0 8px 28px rgba(0,0,0,0.28)'
+  const ctaDesktopBoxShadow =
+    '0 0 22px rgba(0,229,255,0.35), 0 8px 28px rgba(0,0,0,0.25)'
+  const ctaTextOnWhite = isNeonDarkCover ? NAVY : data.colorPrimario ?? '#1A3A5C'
+  const mobileFloatedLogo = Boolean(
+    coverLogoSrc &&
+      ((isNeonDarkCover && data.id === 'magnesio') || coverSolidCta)
+  )
+  const hideDrBelloWordmark = Boolean(
+    coverLogoSrc && ((isNeonDarkCover && data.id === 'magnesio') || coverSolidCta)
+  )
+  const overlayDesktopCover = isNeonDarkCover
+    ? `linear-gradient(to right,
+  rgba(5,10,26,0) 0%,
+  rgba(0,229,255,0.04) 45%,
+  rgba(0,229,255,0.11) 68%,
+  rgba(5,10,26,0.38) 82%,
+  rgba(5,10,26,0.82) 100%)`
+    : OVERLAY_DESKTOP
+
+  const panelBgGradient = isNeonDarkCover
+    ? REF_PANEL_BG
+    : `linear-gradient(
+  135deg,
+  ${color} 0%,
+  ${colorSecundario} 35%,
+  #0D8F6C 60%,
+  ${color} 80%,
+  ${colorSecundario} 100%
+)`
+
+  const overlayPhotoBottom = isNeonDarkCover
+    ? `linear-gradient(to bottom, transparent 55%, ${REF_PANEL_BG} 100%)`
+    : `linear-gradient(to bottom, transparent 60%, ${color} 100%)`
+
+  const mobileRootBg = isNeonDarkCover ? REF_PANEL_BG : color
+
+  const neonTextPanelSurface = isNeonDarkCover
+    ? {
+        background: REF_PANEL_BG,
+        backgroundSize: 'auto',
+        animation: 'none',
+      }
+    : {
+        background: panelBgGradient,
+        backgroundSize: '300% 300%',
+        animation: 'gradienteAnimar 8s ease infinite',
+      }
+  const wmColor = isNeonDarkCover
+    ? 'rgba(0,229,255,0.14)'
+    : 'rgba(255,255,255,0.18)'
+  const wmColorDesktop = isNeonDarkCover
+    ? 'rgba(0,229,255,0.12)'
+    : 'rgba(255,255,255,0.1)'
+  const particleBg = isNeonDarkCover
+    ? 'rgba(0,229,255,0.2)'
+    : 'rgba(255,255,255,0.15)'
+  const lineAccent = isNeonDarkCover
+    ? 'linear-gradient(90deg, transparent, rgba(0,229,255,0.85), transparent)'
+    : 'rgba(255,255,255,0.6)'
+
+  const desktopBtnAnim =
+    'subirFade 0.7s ease 0.7s both, pulsarBoton 2.5s ease 2s infinite'
+  const desktopBtnAnimNeon =
+    'subirFade 0.7s ease 0.7s both, pulsarBotonCyan 2.5s ease 2s infinite'
+
+  const mobileBtnAnim =
+    solidCtaStyle && isNeonDarkCover
+      ? 'subirFade 0.7s ease 0.8s both, pulsarBotonCyan 2.5s ease 2.2s infinite'
+      : solidCtaStyle
+        ? 'subirFade 0.7s ease 0.8s both, pulsarBoton 2.5s ease 2.2s infinite'
+        : isNeonDarkCover
+          ? 'subirFade 0.7s ease 0.8s both, pulsarBotonCyan 2.5s ease 2.2s infinite'
+          : 'subirFade 0.7s ease 0.8s both, pulsarBoton 2.5s ease 2.2s infinite'
+
+  const renderHeadline = () => {
+    const h = headline
+    const r = data.coverTituloResaltado
+    if (!h) return null
+    if (!r || !h.includes(r)) return h
+    const idx = h.indexOf(r)
+    const highlightStyle = isNeonDarkCover
+      ? { color: CYAN, textShadow: '0 0 20px rgba(0,229,255,0.45)' }
+      : { color: '#d1fae5' }
+    return (
+      <>
+        {h.slice(0, idx)}
+        <span style={highlightStyle}>{r}</span>
+        {h.slice(idx + r.length)}
+      </>
+    )
+  }
+
+  const btnMobileCover = solidCtaStyle
+    ? {
+        ...btnMobile,
+        border: `2px solid ${ctaRingColor}`,
+        background: '#ffffff',
+        boxShadow: ctaMobileBoxShadow,
+      }
+    : btnMobile
+
+  const btnLabelCover = solidCtaStyle
+    ? { ...btnLabel, color: ctaTextOnWhite }
+    : btnLabel
+
+  const btnCircleCover = solidCtaStyle
+    ? { ...btnCircle, background: ctaRingColor }
+    : btnCircle
+
+  const ctaArrowStroke = solidCtaStyle ? '#ffffff' : data.colorPrimario ?? color
+
+  const handleMouseMove = (e) => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 10
+    const y = (e.clientY / window.innerHeight - 0.5) * 6
+    const foto = document.getElementById('cover-foto')
+    if (foto) {
+      foto.style.backgroundPosition = `calc(50% + ${x}px) calc(50% + ${y}px)`
+    }
+  }
+
   if (isMobile) {
     return (
       <>
@@ -320,7 +1187,7 @@ export default function TestCover({ data, onStart, onIniciar }) {
             overflowX: 'hidden',
             overflowY: 'auto',
             position: 'relative',
-            background: color,
+            background: mobileRootBg,
             opacity: saliendo ? 0 : 1,
             transition: 'opacity 0.4s ease',
             boxSizing: 'border-box',
@@ -359,11 +1226,12 @@ export default function TestCover({ data, onStart, onIniciar }) {
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  background: `linear-gradient(to bottom, transparent 60%, ${color} 100%)`,
+                  background: overlayPhotoBottom,
                   pointerEvents: 'none',
                 }}
               />
             </div>
+            {data.id === 'magnesio' ? (
             <div
               style={{
                 position: 'absolute',
@@ -382,7 +1250,7 @@ export default function TestCover({ data, onStart, onIniciar }) {
                     fontSize: '110px',
                     fontWeight: '900',
                     fontStyle: 'italic',
-                    color: 'rgba(255,255,255,0.18)',
+                    color: wmColor,
                     letterSpacing: '-4px',
                     display: 'block',
                     lineHeight: '1',
@@ -397,27 +1265,57 @@ export default function TestCover({ data, onStart, onIniciar }) {
                 </span>
               </div>
             </div>
+            ) : null}
           </div>
+
+          {mobileFloatedLogo ? (
+            <div
+              style={{
+                position: 'absolute',
+                left: '50%',
+                top: 'min(54vh, calc(55vh - 8px))',
+                transform: 'translate(-50%, -50%)',
+                zIndex: 60,
+                lineHeight: 0,
+                pointerEvents: 'none',
+                width: 'min(92vw, 380px)',
+                maxWidth: '100%',
+                display: 'flex',
+                justifyContent: 'center',
+              }}
+            >
+              <img
+                src={coverLogoSrc}
+                alt={coverLogoAlt || 'Logo'}
+                style={{
+                  display: 'block',
+                  margin: 0,
+                  maxHeight: 'min(176px, 32vh)',
+                  width: 'auto',
+                  height: 'auto',
+                  maxWidth: '100%',
+                  objectFit: 'contain',
+                }}
+              />
+            </div>
+          ) : null}
 
           <div
             style={{
-              flex: 1,
-              background: `linear-gradient(
-  135deg,
-  ${color} 0%,
-  ${colorSecundario} 35%,
-  #0D8F6C 60%,
-  ${color} 80%,
-  ${colorSecundario} 100%
-)`,
-              backgroundSize: '300% 300%',
-              animation: 'gradienteAnimar 8s ease infinite',
-              padding: '56px max(20px, 5vw) 32px',
+              ...(mobileFloatedLogo
+                ? { flex: '0 0 auto' }
+                : { flex: 1, minHeight: 0 }),
+              ...neonTextPanelSurface,
+              padding:
+              mobileFloatedLogo
+                ? '0 max(14px, 5vw) max(28px, calc(16px + env(safe-area-inset-bottom, 0px)))'
+                : isNeonDarkCover
+                  ? '10px max(14px, 5vw) 16px'
+                  : '56px max(20px, 5vw) 32px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'stretch',
               textAlign: 'center',
-              minHeight: 0,
               position: 'relative',
               zIndex: 2,
               overflowX: 'hidden',
@@ -425,7 +1323,29 @@ export default function TestCover({ data, onStart, onIniciar }) {
               boxSizing: 'border-box',
             }}
           >
-            <PanelRayosDeLuz />
+            {isNeonDarkCover && data.id === 'magnesio' ? (
+              <MagnesioBeamsBackground intensity="medium" />
+            ) : null}
+            <PanelRayosDeLuz neon={isNeonDarkCover} />
+            {isNeonDarkCover ? (
+              <NeonMedicalTextColumn
+                variant="mobile"
+                mobileLogoFloated={
+                  Boolean(
+                    isNeonDarkCover &&
+                      data.id === 'magnesio' &&
+                      coverLogoSrc
+                  )
+                }
+                data={data}
+                headline={headline}
+                legal={legal}
+                coverLogoSrc={coverLogoSrc}
+                coverLogoAlt={coverLogoAlt}
+                handleStartClick={handleStartClick}
+                cyan={CYAN}
+              />
+            ) : (
             <div
               style={{
                 position: 'relative',
@@ -437,8 +1357,20 @@ export default function TestCover({ data, onStart, onIniciar }) {
                 minWidth: 0,
                 maxWidth: '100%',
                 boxSizing: 'border-box',
+                ...(hideDrBelloWordmark
+                  ? { paddingTop: 'clamp(56px, 16vw, 96px)' }
+                  : {}),
               }}
             >
+            {!hideDrBelloWordmark ? (
+              <>
+            <CoverLogoBlock
+              src={coverLogoSrc}
+              alt={coverLogoAlt}
+              isNeonDark={isNeonDarkCover}
+              alignSelf="center"
+              maxHeight={104}
+            />
             <h1
               style={{
                 fontFamily: 'inherit',
@@ -462,12 +1394,42 @@ export default function TestCover({ data, onStart, onIniciar }) {
               style={{
                 height: '2px',
                 width: '40px',
-                background: 'rgba(255,255,255,0.6)',
+                background: lineAccent,
                 borderRadius: '2px',
                 margin: '10px auto 16px',
                 animation: 'lineaCrecer 0.6s ease 1s both',
               }}
             />
+              </>
+            ) : null}
+            {data.coverBadge && (
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  background: 'rgba(255,255,255,0.12)',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  borderRadius: '99px',
+                  padding: '6px 14px',
+                  marginBottom: '16px',
+                  alignSelf: 'flex-start',
+                }}
+              >
+                <span style={{ fontSize: '13px' }}>🧠</span>
+                <span
+                  style={{
+                    fontSize: '10px',
+                    fontWeight: '800',
+                    color: '#fff',
+                    letterSpacing: '1.5px',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {data.coverBadge}
+                </span>
+              </div>
+            )}
             <p
               style={{
                 fontSize: '18px',
@@ -483,39 +1445,132 @@ export default function TestCover({ data, onStart, onIniciar }) {
                 overflowWrap: 'break-word',
               }}
             >
-              {headline}
+              {renderHeadline()}
             </p>
+            {data.coverBenefits && (
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                  margin: '0 0 24px',
+                  animation: 'subirFade 0.7s ease 0.7s both',
+                }}
+              >
+                {data.coverBenefits.map((b) => (
+                  <div
+                    key={b.titulo}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '50%',
+                        border: '1.5px solid rgba(255,255,255,0.3)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '15px',
+                        flexShrink: 0,
+                        background: 'rgba(255,255,255,0.08)',
+                      }}
+                    >
+                      {b.icono}
+                    </div>
+                    <div>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: '12px',
+                          fontWeight: '800',
+                          color: '#fff',
+                        }}
+                      >
+                        {b.titulo}
+                      </p>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: '11px',
+                          color: 'rgba(255,255,255,0.55)',
+                        }}
+                      >
+                        {b.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {coverRainbowCta ? (
+              <CoverRainbowCtaButton
+                isDesktop={false}
+                onClick={handleStartClick}
+                label={data.coverCtaLabel ?? 'Iniciar test'}
+              />
+            ) : (
             <button
               type="button"
               onClick={handleStartClick}
               style={{
-                ...btnMobile,
-                animation:
-                  'subirFade 0.7s ease 0.8s both, pulsarBoton 2.5s ease 2.2s infinite',
+                ...btnMobileCover,
+                animation: mobileBtnAnim,
               }}
               onMouseOver={(e) => {
-                e.currentTarget.style.background = 'rgba(255,255,255,0.12)'
+                if (solidCtaStyle) {
+                  e.currentTarget.style.background = 'rgba(255,255,255,0.94)'
+                  e.currentTarget.style.boxShadow = isNeonDarkCover
+                    ? '0 0 28px rgba(0,229,255,0.5), 0 8px 32px rgba(0,0,0,0.22)'
+                    : '0 0 28px rgba(0,229,255,0.48), 0 8px 32px rgba(0,0,0,0.2)'
+                } else {
+                  e.currentTarget.style.background = 'rgba(255,255,255,0.12)'
+                }
               }}
               onMouseOut={(e) => {
-                e.currentTarget.style.background = 'transparent'
+                if (solidCtaStyle) {
+                  e.currentTarget.style.background = '#ffffff'
+                  e.currentTarget.style.boxShadow = ctaMobileBoxShadow
+                } else {
+                  e.currentTarget.style.background = 'transparent'
+                }
               }}
             >
-              <span style={btnLabel}>Iniciar test</span>
-              <span style={btnCircle}>
-                <CtaArrow strokeColor={data.colorPrimario ?? color} />
+              <span style={btnLabelCover}>Iniciar test</span>
+              <span style={btnCircleCover}>
+                <CtaArrow strokeColor={ctaArrowStroke} />
               </span>
             </button>
+            )}
+            {data.coverFirma && (
+              <p
+                style={{
+                  fontSize: '11px',
+                  color: 'rgba(255,255,255,0.6)',
+                  marginTop: '20px',
+                  marginBottom: '6px',
+                  fontStyle: 'italic',
+                  animation: 'subirFade 0.7s ease 1s both',
+                }}
+              >
+                ❤️ {data.coverFirma}
+              </p>
+            )}
             <p
               style={{
                 fontSize: '10px',
-                color: 'rgba(255,255,255,0.45)',
+                color: 'rgba(255,255,255,0.35)',
                 lineHeight: 1.5,
-                marginTop: '20px',
+                marginTop: '6px',
+                animation: 'subirFade 0.7s ease 1s both',
                 maxWidth: '100%',
                 width: '100%',
                 textAlign: 'center',
                 marginBottom: 0,
-                animation: 'subirFade 0.7s ease 1s both',
                 boxSizing: 'border-box',
                 wordBreak: 'break-word',
                 overflowWrap: 'break-word',
@@ -525,6 +1580,7 @@ export default function TestCover({ data, onStart, onIniciar }) {
               {legal}
             </p>
             </div>
+            )}
           </div>
         </div>
       </>
@@ -570,7 +1626,7 @@ export default function TestCover({ data, onStart, onIniciar }) {
             style={{
               position: 'absolute',
               inset: 0,
-              background: OVERLAY_DESKTOP,
+              background: overlayDesktopCover,
               pointerEvents: 'none',
             }}
           />
@@ -584,26 +1640,30 @@ export default function TestCover({ data, onStart, onIniciar }) {
             height: '100%',
             flexShrink: 0,
             flexGrow: 0,
-            background: `linear-gradient(
-  135deg,
-  ${color} 0%,
-  ${colorSecundario} 35%,
-  #0D8F6C 60%,
-  ${color} 80%,
-  ${colorSecundario} 100%
-)`,
-            backgroundSize: '300% 300%',
-            animation: 'gradienteAnimar 8s ease infinite',
+            ...neonTextPanelSurface,
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'center',
-            padding: '0 56px',
+            justifyContent:
+              isNeonDarkCover && data.id === 'magnesio'
+                ? 'flex-start'
+                : hideDrBelloWordmark
+                  ? 'flex-start'
+                  : 'center',
+            padding:
+              isNeonDarkCover && data.id === 'magnesio'
+                ? '10px 40px 20px'
+                : hideDrBelloWordmark
+                  ? '10px 40px 20px'
+                  : '0 56px',
             position: 'relative',
             zIndex: 5,
             overflow: 'hidden',
           }}
         >
-          <PanelRayosDeLuz />
+          {isNeonDarkCover && data.id === 'magnesio' ? (
+            <MagnesioBeamsBackground intensity="strong" />
+          ) : null}
+          <PanelRayosDeLuz neon={isNeonDarkCover} />
           <div
             style={{
               position: 'absolute',
@@ -621,7 +1681,7 @@ export default function TestCover({ data, onStart, onIniciar }) {
                   width: `${p.w}px`,
                   height: `${p.h}px`,
                   borderRadius: '50%',
-                  background: 'rgba(255,255,255,0.15)',
+                  background: particleBg,
                   top: p.top,
                   left: p.left,
                   animation: `${p.anim} ${p.dur} ease-in-out ${p.delay} infinite`,
@@ -638,6 +1698,28 @@ export default function TestCover({ data, onStart, onIniciar }) {
               pointerEvents: 'auto',
             }}
           >
+          {isNeonDarkCover ? (
+            <NeonMedicalTextColumn
+              variant="desktop"
+              data={data}
+              headline={headline}
+              legal={legal}
+              coverLogoSrc={coverLogoSrc}
+              coverLogoAlt={coverLogoAlt}
+              handleStartClick={handleStartClick}
+              cyan={CYAN}
+            />
+          ) : (
+          <>
+          <CoverLogoBlock
+            src={coverLogoSrc}
+            alt={coverLogoAlt}
+            isNeonDark={isNeonDarkCover}
+            alignSelf="flex-start"
+            maxHeight={120}
+          />
+          {!hideDrBelloWordmark ? (
+          <>
           <h1
             style={{
               fontSize: '48px',
@@ -658,12 +1740,42 @@ export default function TestCover({ data, onStart, onIniciar }) {
             style={{
               height: '3px',
               width: '60px',
-              background: 'rgba(255,255,255,0.6)',
+              background: lineAccent,
               borderRadius: '2px',
               marginBottom: '20px',
               animation: 'lineaCrecer 0.6s ease 0.9s both',
             }}
           />
+          </>
+          ) : null}
+          {data.coverBadge && (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                background: 'rgba(255,255,255,0.12)',
+                border: '1px solid rgba(255,255,255,0.2)',
+                borderRadius: '99px',
+                padding: '6px 14px',
+                marginBottom: '16px',
+                alignSelf: 'flex-start',
+              }}
+            >
+              <span style={{ fontSize: '13px' }}>🧠</span>
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontWeight: '800',
+                  color: '#fff',
+                  letterSpacing: '1.5px',
+                  textTransform: 'uppercase',
+                }}
+              >
+                {data.coverBadge}
+              </span>
+            </div>
+          )}
           <p
             style={{
               fontSize: '26px',
@@ -676,46 +1788,158 @@ export default function TestCover({ data, onStart, onIniciar }) {
                 'entrarDerecha 0.7s cubic-bezier(0.22,1,0.36,1) 0.5s both',
             }}
           >
-            {headline}
+            {renderHeadline()}
           </p>
+          {data.coverBenefits && (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+                margin: '0 0 24px',
+                animation: 'subirFade 0.7s ease 0.7s both',
+              }}
+            >
+              {data.coverBenefits.map((b) => (
+                <div
+                  key={b.titulo}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '50%',
+                      border: '1.5px solid rgba(255,255,255,0.3)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '15px',
+                      flexShrink: 0,
+                      background: 'rgba(255,255,255,0.08)',
+                    }}
+                  >
+                    {b.icono}
+                  </div>
+                  <div>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: '12px',
+                        fontWeight: '800',
+                        color: '#fff',
+                      }}
+                    >
+                      {b.titulo}
+                    </p>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: '11px',
+                        color: 'rgba(255,255,255,0.55)',
+                      }}
+                    >
+                      {b.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
+          {coverRainbowCta ? (
+            <CoverRainbowCtaButton
+              isDesktop
+              onClick={handleStartClick}
+              label={data.coverCtaLabel ?? 'Iniciar test'}
+            />
+          ) : (
           <button
             type="button"
             onClick={handleStartClick}
-            style={{
-              border: '2px solid rgba(255,255,255,0.85)',
-              background: 'transparent',
-              borderRadius: '50px',
-              padding: '13px 13px 13px 30px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px',
-              width: 'fit-content',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              animation: desktopBtnAnim,
-              touchAction: 'manipulation',
-              position: 'relative',
-              zIndex: 10,
-            }}
+            style={
+              solidCtaStyle
+                ? {
+                    border: `2px solid ${ctaRingColor}`,
+                    background: '#ffffff',
+                    borderRadius: '50px',
+                    padding: '13px 13px 13px 30px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '16px',
+                    width: 'fit-content',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    animation:
+                      isNeonDarkCover
+                        ? desktopBtnAnimNeon
+                        : desktopBtnAnim,
+                    touchAction: 'manipulation',
+                    position: 'relative',
+                    zIndex: 10,
+                    boxShadow: ctaDesktopBoxShadow,
+                  }
+                : {
+                    border: '2px solid rgba(255,255,255,0.85)',
+                    background: 'transparent',
+                    borderRadius: '50px',
+                    padding: '13px 13px 13px 30px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '16px',
+                    width: 'fit-content',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    animation: desktopBtnAnim,
+                    touchAction: 'manipulation',
+                    position: 'relative',
+                    zIndex: 10,
+                  }
+            }
             onMouseOver={(e) => {
-              e.currentTarget.style.background =
-                'linear-gradient(90deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.32) 45%, rgba(255,255,255,0.14) 100%)'
-              e.currentTarget.style.backgroundSize = '200% 100%'
-              e.currentTarget.style.transform = 'scale(1.03)'
-              e.currentTarget.style.transition = 'all 0.2s ease'
-              e.currentTarget.style.animation = `${desktopBtnAnim}, shimmer 2s linear infinite`
+              if (solidCtaStyle) {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.95)'
+                e.currentTarget.style.boxShadow = isNeonDarkCover
+                  ? '0 0 30px rgba(0,229,255,0.55), 0 8px 32px rgba(0,0,0,0.2)'
+                  : '0 0 30px rgba(0,229,255,0.5), 0 8px 32px rgba(0,0,0,0.2)'
+                e.currentTarget.style.transform = 'scale(1.03)'
+                e.currentTarget.style.transition = 'all 0.2s ease'
+                e.currentTarget.style.animation = `${
+                  isNeonDarkCover ? desktopBtnAnimNeon : desktopBtnAnim
+                }, shimmer 2s linear infinite`
+              } else {
+                e.currentTarget.style.background =
+                  'linear-gradient(90deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.32) 45%, rgba(255,255,255,0.14) 100%)'
+                e.currentTarget.style.backgroundSize = '200% 100%'
+                e.currentTarget.style.transform = 'scale(1.03)'
+                e.currentTarget.style.transition = 'all 0.2s ease'
+                e.currentTarget.style.animation = `${desktopBtnAnim}, shimmer 2s linear infinite`
+              }
             }}
             onMouseOut={(e) => {
-              e.currentTarget.style.background = 'transparent'
-              e.currentTarget.style.backgroundSize = ''
-              e.currentTarget.style.transform = 'scale(1)'
-              e.currentTarget.style.animation = desktopBtnAnim
+              if (solidCtaStyle) {
+                e.currentTarget.style.background = '#ffffff'
+                e.currentTarget.style.boxShadow = ctaDesktopBoxShadow
+                e.currentTarget.style.backgroundSize = ''
+                e.currentTarget.style.transform = 'scale(1)'
+                e.currentTarget.style.animation = isNeonDarkCover
+                  ? desktopBtnAnimNeon
+                  : desktopBtnAnim
+              } else {
+                e.currentTarget.style.background = 'transparent'
+                e.currentTarget.style.backgroundSize = ''
+                e.currentTarget.style.transform = 'scale(1)'
+                e.currentTarget.style.animation = desktopBtnAnim
+              }
             }}
           >
             <span
               style={{
-                color: '#fff',
+                color: solidCtaStyle ? ctaTextOnWhite : '#fff',
                 fontSize: '12px',
                 fontWeight: '800',
                 letterSpacing: '2.5px',
@@ -730,29 +1954,47 @@ export default function TestCover({ data, onStart, onIniciar }) {
                 width: '34px',
                 height: '34px',
                 borderRadius: '50%',
-                background: '#fff',
+                background: solidCtaStyle ? ctaRingColor : '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
               }}
             >
-              <CtaArrow strokeColor={data.colorPrimario ?? color} />
+              <CtaArrow strokeColor={ctaArrowStroke} />
             </span>
           </button>
+          )}
 
+          {data.coverFirma && (
+            <p
+              style={{
+                fontSize: '11px',
+                color: 'rgba(255,255,255,0.6)',
+                marginTop: '20px',
+                marginBottom: '6px',
+                fontStyle: 'italic',
+                animation: 'subirFade 0.7s ease 1s both',
+                maxWidth: '320px',
+              }}
+            >
+              ❤️ {data.coverFirma}
+            </p>
+          )}
           <p
             style={{
               fontSize: '10px',
-              color: 'rgba(255,255,255,0.45)',
+              color: 'rgba(255,255,255,0.35)',
+              lineHeight: 1.5,
+              marginTop: '6px',
+              animation: 'subirFade 0.7s ease 1s both',
               maxWidth: '320px',
-              lineHeight: '1.5',
-              marginTop: '24px',
-              animation: 'subirFade 0.7s ease 0.9s both',
             }}
           >
             {legal}
           </p>
+          </>
+          )}
           </div>
         </div>
 
@@ -776,7 +2018,7 @@ export default function TestCover({ data, onStart, onIniciar }) {
                 fontSize: '220px',
                 fontWeight: '900',
                 fontStyle: 'italic',
-                color: 'rgba(255,255,255,0.1)',
+                color: wmColorDesktop,
                 letterSpacing: '-8px',
                 display: 'block',
                 lineHeight: '1',

@@ -4,6 +4,14 @@ export default function TestIntro({ data, onContinuar, onRegresar }) {
   const primario = data.colorPrimario || '#333'
   const secundario = data.colorSecundario || data.colorPrimario || '#333'
   const gradientId = `gotaGrad-${data.id || 'test'}`
+  const introLogoSrc =
+    typeof data.coverLogo === 'string' && data.coverLogo.trim() !== ''
+      ? data.coverLogo.trim()
+      : null
+  const introLogoAlt =
+    typeof data.coverLogoAlt === 'string' && data.coverLogoAlt.trim() !== ''
+      ? data.coverLogoAlt.trim()
+      : 'Logo'
 
   return (
     <div
@@ -40,7 +48,7 @@ export default function TestIntro({ data, onContinuar, onRegresar }) {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          padding: '12px 20px 0',
+          padding: '8px 16px 0',
         }}
       >
         <button
@@ -78,7 +86,7 @@ export default function TestIntro({ data, onContinuar, onRegresar }) {
       <div
         style={{
           width: '100%',
-          padding: '10px 0 0',
+          padding: '6px 0 0',
           position: 'relative',
           height: '14px',
         }}
@@ -136,7 +144,7 @@ export default function TestIntro({ data, onContinuar, onRegresar }) {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '32px 24px',
+          padding: '16px 20px',
           textAlign: 'center',
         }}
       >
@@ -150,85 +158,103 @@ export default function TestIntro({ data, onContinuar, onRegresar }) {
             alignItems: 'center',
           }}
         >
-          {/* LOGO DR. BELLO */}
+          {/* Marca: logo del test o gota + Dr. Bello */}
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              marginBottom: '24px',
+              marginBottom: introLogoSrc ? '10px' : '16px',
             }}
           >
-            <svg
-              width="52"
-              height="68"
-              viewBox="0 0 100 130"
-              xmlns="http://www.w3.org/2000/svg"
-              style={{
-                marginBottom: '10px',
-                filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.2))',
-              }}
-              aria-hidden
-            >
-              <defs>
-                <radialGradient id={gradientId} cx="38%" cy="30%" r="65%">
-                  <stop offset="0%" stopColor="rgba(255,255,255,0.6)" />
-                  <stop offset="40%" stopColor={primario} />
-                  <stop offset="100%" stopColor={secundario} />
-                </radialGradient>
-              </defs>
-              <path
-                d="M50 5 C50 5, 8 55, 8 82
+            {introLogoSrc ? (
+              <img
+                src={introLogoSrc}
+                alt={introLogoAlt}
+                style={{
+                  display: 'block',
+                  maxHeight: 'min(360px, 52vh)',
+                  width: 'auto',
+                  maxWidth: 'min(960px, 94vw)',
+                  height: 'auto',
+                  objectFit: 'contain',
+                  filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.12))',
+                }}
+              />
+            ) : (
+              <>
+                <svg
+                  width="52"
+                  height="68"
+                  viewBox="0 0 100 130"
+                  xmlns="http://www.w3.org/2000/svg"
+                  style={{
+                    marginBottom: '6px',
+                    filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.2))',
+                  }}
+                  aria-hidden
+                >
+                  <defs>
+                    <radialGradient id={gradientId} cx="38%" cy="30%" r="65%">
+                      <stop offset="0%" stopColor="rgba(255,255,255,0.6)" />
+                      <stop offset="40%" stopColor={primario} />
+                      <stop offset="100%" stopColor={secundario} />
+                    </radialGradient>
+                  </defs>
+                  <path
+                    d="M50 5 C50 5, 8 55, 8 82
              C8 108, 27 125, 50 125
              C73 125, 92 108, 92 82
              C92 55, 50 5, 50 5 Z"
-                fill={`url(#${gradientId})`}
-              />
-              <ellipse
-                cx="35"
-                cy="45"
-                rx="10"
-                ry="18"
-                fill="rgba(255,255,255,0.3)"
-                transform="rotate(-20, 35, 45)"
-              />
-              <ellipse
-                cx="32"
-                cy="38"
-                rx="5"
-                ry="9"
-                fill="rgba(255,255,255,0.5)"
-                transform="rotate(-20, 32, 38)"
-              />
-            </svg>
+                    fill={`url(#${gradientId})`}
+                  />
+                  <ellipse
+                    cx="35"
+                    cy="45"
+                    rx="10"
+                    ry="18"
+                    fill="rgba(255,255,255,0.3)"
+                    transform="rotate(-20, 35, 45)"
+                  />
+                  <ellipse
+                    cx="32"
+                    cy="38"
+                    rx="5"
+                    ry="9"
+                    fill="rgba(255,255,255,0.5)"
+                    transform="rotate(-20, 32, 38)"
+                  />
+                </svg>
 
-            <p
-              style={{
-                fontSize: '26px',
-                letterSpacing: '-0.5px',
-                lineHeight: '1',
-                margin: 0,
-              }}
-            >
-              <span
-                style={{
-                  fontWeight: '400',
-                  color: '#1a1a1a',
-                  fontStyle: 'normal',
-                }}
-              >
-                Dr.{' '}
-              </span>
-              <span
-                style={{
-                  fontWeight: '800',
-                  color: primario,
-                  fontStyle: 'normal',
-                }}
-              >
-                Bello
-              </span>
-            </p>
+                <p
+                  style={{
+                    fontSize: '26px',
+                    letterSpacing: '-0.5px',
+                    lineHeight: '1',
+                    margin: 0,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: '400',
+                      color: '#1a1a1a',
+                      fontStyle: 'normal',
+                    }}
+                  >
+                    Dr.{' '}
+                  </span>
+                  <span
+                    style={{
+                      fontWeight: '800',
+                      color: primario,
+                      fontStyle: 'normal',
+                    }}
+                  >
+                    Bello
+                  </span>
+                </p>
+              </>
+            )}
           </div>
 
           {/* PREGUNTA */}
@@ -237,9 +263,9 @@ export default function TestIntro({ data, onContinuar, onRegresar }) {
               fontSize: '24px',
               fontWeight: '800',
               color: '#1a1a1a',
-              lineHeight: '1.3',
+              lineHeight: '1.22',
               maxWidth: '320px',
-              marginBottom: '28px',
+              marginBottom: '16px',
               textAlign: 'center',
               marginTop: 0,
             }}
@@ -256,7 +282,7 @@ export default function TestIntro({ data, onContinuar, onRegresar }) {
               style={{
                 width: '100%',
                 maxWidth: '400px',
-                padding: '22px 20px',
+                padding: '16px 18px',
                 background: primario,
                 border: 'none',
                 borderRadius: '10px',
@@ -266,7 +292,7 @@ export default function TestIntro({ data, onContinuar, onRegresar }) {
                 letterSpacing: '2.5px',
                 textTransform: 'uppercase',
                 cursor: 'pointer',
-                marginBottom: '12px',
+                marginBottom: '8px',
                 transition: 'filter 0.15s, transform 0.1s',
                 textAlign: 'center',
               }}
@@ -292,7 +318,7 @@ export default function TestIntro({ data, onContinuar, onRegresar }) {
       {/* LEGAL + LINKS */}
       <div
         style={{
-          padding: '16px 24px 20px',
+          padding: '12px 20px 14px',
           textAlign: 'center',
         }}
       >
@@ -301,9 +327,8 @@ export default function TestIntro({ data, onContinuar, onRegresar }) {
             fontSize: '10px',
             color: '#888',
             lineHeight: '1.6',
-            marginBottom: '12px',
             maxWidth: '340px',
-            margin: '0 auto 12px',
+            margin: '0 auto 8px',
           }}
         >
           *Este test es orientativo. Si tienes alguna pregunta o deseas obtener

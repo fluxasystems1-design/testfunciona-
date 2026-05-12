@@ -43,7 +43,7 @@ export default function TestEngine({ data }) {
   const [sexo, setSexo] = useState(null)
   const [respuestas, setRespuestas] = useState([])
   const [preguntaIndex, setPreguntaIndex] = useState(0)
-  const [telefono, setTelefono] = useState('')
+  const [correo, setCorreo] = useState('')
   const [puntajeTotal, setPuntajeTotal] = useState(0)
   const [resultadoCategoria, setResultadoCategoria] = useState(null)
 
@@ -92,8 +92,8 @@ export default function TestEngine({ data }) {
     setPreguntaIndex(preguntaIndex + 1)
   }
 
-  function handleLead(telDigits) {
-    setTelefono(telDigits)
+  function handleLead(correoIngresado) {
+    setCorreo(correoIngresado)
     const suma = respuestas.reduce((a, b) => a + b, 0)
     setPuntajeTotal(suma)
     const cat = calcularResultado(suma, data)
@@ -102,11 +102,13 @@ export default function TestEngine({ data }) {
   }
 
   function handleWa() {
-    const telNote = telefono ? ` Mi número: +57 ${telefono}.` : ''
+    const correoNote = correo.trim()
+      ? ` Mi correo: ${correo.trim()}.`
+      : ''
     const resumen = resumenResultado || `${puntajeTotal} puntos`
     const body = sexo
-      ? `Hola Dr. Bello, soy ${sexo}, hice el test de ${data.titulo} y obtuve: ${resumen}. Me gustaría más información.${telNote}`
-      : data.mensajeWa(`${telNote}${resumen}`)
+      ? `Hola Dr. Bello, soy ${sexo}, hice el test de ${data.titulo} y obtuve: ${resumen}. Me gustaría más información.${correoNote}`
+      : data.mensajeWa(`${correoNote}${resumen}`)
     const url = `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(body)}`
     if (typeof window !== 'undefined') window.open(url, '_blank')
   }
@@ -284,7 +286,7 @@ export default function TestEngine({ data }) {
     return (
       <div className={themeClass} style={themeVars}>
         <FlowShell
-          faseTitulo="Tu contacto"
+          faseTitulo="Tu correo"
           pasoActual={indiceMacro}
           totalPasos={TOTAL_FLUJO}
           colorPrimario={data.colorPrimario}

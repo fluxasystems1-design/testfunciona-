@@ -1180,6 +1180,8 @@ export default function TestQuestion({
     : []
   const esSuenoDesktop =
     esImagenTipo && pregunta.animacion === 'sueno' && !isMobile
+  /** Pregunta hormigueo (magnesio): sin barra gris de intensidad; el texto en 2 columnas va en varias líneas en móvil. */
+  const sinBarraIntensidadHormigueo = pregunta.animacion === 'hormigueo'
 
   const NIVELES = [
     {
@@ -1250,110 +1252,308 @@ export default function TestQuestion({
 
   const barEase = 'cubic-bezier(0.22, 1.12, 0.36, 1)'
 
-  const renderBotonesTipoImagen = (rootMargin = '16px auto 0', opts = {}) => {
-    const { maxWidthTwo = '420px', fontSizeTwo = '11px' } = opts
-    return opciones.length > 2 ? (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '10px',
-          width: '100%',
-          maxWidth: '420px',
-          margin: rootMargin,
-        }}
-      >
-        {opciones.map((opcion, i) => (
-          <button
-            key={`${i}-${opcion.texto.slice(0, 24)}`}
-            type="button"
-            onClick={() => onSelect(opcion.puntaje)}
+  const renderBarraNivelYContinuar = () => (
+    <>
+      {sinBarraIntensidadHormigueo ? (
+        nivelActual ? (
+          <div
             style={{
               width: '100%',
-              padding: '16px 20px',
-              background: primario,
-              border: 'none',
-              borderRadius: '8px',
-              color: '#fff',
-              fontSize: '11px',
-              fontWeight: '800',
-              letterSpacing: '1.5px',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-              lineHeight: '1.4',
-              textAlign: 'center',
-              transition: 'filter 0.15s, transform 0.15s',
-              boxShadow: `0 4px 16px ${primario}44`,
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.filter = 'brightness(0.88)'
-              e.currentTarget.style.transform = 'translateX(4px)'
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.filter = 'brightness(1)'
-              e.currentTarget.style.transform = 'translateX(0)'
-            }}
-            onMouseDown={(e) => {
-              e.currentTarget.style.transform = 'scale(0.98)'
-            }}
-            onMouseUp={(e) => {
-              e.currentTarget.style.transform = 'translateX(4px)'
+              marginTop: '8px',
+              animation: 'fadeIn 0.32s ease',
             }}
           >
-            {opcion.texto}
-          </button>
-        ))}
-      </div>
-    ) : (
-      <div
-        style={{
-          display: 'flex',
-          gap: '12px',
-          width: '100%',
-          maxWidth: maxWidthTwo,
-          margin: rootMargin,
-        }}
-      >
-        {opciones.map((opcion, i) => (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginTop: '4px',
+                fontSize: '13px',
+                fontWeight: '700',
+                color: '#333',
+                animation:
+                  'etiquetaEntrar 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.52s both',
+              }}
+            >
+              <span style={{ fontSize: '16px', lineHeight: 1 }} aria-hidden>
+                {nivelActual.icon}
+              </span>
+              <span>{nivelActual.etiqueta}</span>
+            </div>
+          </div>
+        ) : null
+      ) : (
+        <div
+          style={{
+            width: '100%',
+            marginTop: '8px',
+            animation: nivelActual != null ? 'fadeIn 0.32s ease' : 'none',
+          }}
+        >
+          <div
+            style={{
+              height: '16px',
+              background: 'rgba(0,0,0,0.08)',
+              borderRadius: '8px',
+              overflow: 'hidden',
+              position: 'relative',
+              boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.06)',
+            }}
+          >
+            {nivelActual ? (
+              <div
+                key={`bar-${puntajeSeleccionado}-${seleccionado}`}
+                style={{
+                  height: '100%',
+                  width: '0%',
+                  maxWidth: '100%',
+                  background: `linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 42%), ${nivelActual.color}`,
+                  borderRadius: '8px',
+                  boxShadow: `0 0 16px ${nivelActual.color}55, 0 2px 6px rgba(0,0,0,0.12)`,
+                  '--barra-width': nivelActual.ancho,
+                  animation: `barraAnimar 0.58s ${barEase} forwards, barraPulsar 2.4s ease-in-out 0.58s infinite`,
+                }}
+              />
+            ) : null}
+          </div>
+
+          {nivelActual ? (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginTop: '10px',
+                fontSize: '13px',
+                fontWeight: '700',
+                color: '#333',
+                animation:
+                  'etiquetaEntrar 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.52s both',
+              }}
+            >
+              <span style={{ fontSize: '16px', lineHeight: 1 }} aria-hidden>
+                {nivelActual.icon}
+              </span>
+              <span>{nivelActual.etiqueta}</span>
+            </div>
+          ) : (
+            <p
+              style={{
+                margin: '10px 0 0',
+                fontSize: '11px',
+                color: '#888',
+                fontWeight: '600',
+              }}
+            >
+              Elige una opción para ver el nivel de intensidad.
+            </p>
+          )}
+        </div>
+      )}
+
+      {mostrarContinuar && puntajeSeleccionado !== null ? (
+        <button
+          ref={continuarRef}
+          type="button"
+          className="tq-continuar"
+          onClick={handleContinuar}
+          style={{
+            marginTop: '14px',
+            width: '100%',
+            minHeight: '52px',
+            padding: '15px 24px',
+            borderRadius: '7px',
+            border: 'none',
+            background: primario,
+            color: '#fff',
+            fontSize: '13px',
+            fontWeight: '800',
+            letterSpacing: '1.6px',
+            textTransform: 'uppercase',
+            cursor: 'pointer',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
+            transition:
+              'transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease',
+            animation:
+              'continuarEntrar 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+          }}
+          onMouseOver={(e) => {
+            e.currentTarget.style.filter = 'brightness(1.06)'
+            e.currentTarget.style.transform = 'translateY(-1px)'
+          }}
+          onMouseOut={(e) => {
+            e.currentTarget.style.filter = 'brightness(1)'
+            e.currentTarget.style.transform = 'translateY(0)'
+          }}
+        >
+          Continuar
+        </button>
+      ) : null}
+    </>
+  )
+
+  const renderBotonesTipoImagen = (rootMargin = '16px auto 0', opts = {}) => {
+    const { maxWidthTwo = '420px', fontSizeTwo = '11px' } = opts
+    if (!opciones?.length) return null
+
+    const dense =
+      opts.denseLabels !== undefined ? opts.denseLabels : denseLabels
+
+    const mapBotones = (layout) =>
+      opciones.map((opcion, i) => {
+        const estaSeleccionado = seleccionado === i
+        const hormigueoFilaMovil =
+          sinBarraIntensidadHormigueo && isMobile && layout === 'row'
+        const fontSize =
+          layout === 'col'
+            ? isMobile
+              ? dense
+                ? '11px'
+                : '12px'
+              : '12px'
+            : fontSizeTwo
+        const letterSpacing =
+          layout === 'col'
+            ? isMobile
+              ? dense
+                ? '1.2px'
+                : '1.8px'
+              : '1.8px'
+            : '1.5px'
+        const fontSizeFinal = hormigueoFilaMovil ? '10px' : fontSize
+        const letterSpacingFinal = hormigueoFilaMovil ? '0.55px' : letterSpacing
+        const staggerMs = 45 + i * 42
+        return (
           <button
             key={`${i}-${opcion.texto.slice(0, 24)}`}
             type="button"
-            onClick={() => onSelect(opcion.puntaje)}
+            onClick={() => handleSeleccionar(opcion, i)}
             style={{
-              flex: 1,
-              padding: '18px 12px',
-              background: primario,
-              border: 'none',
+              position: 'relative',
+              width: layout === 'col' ? '100%' : undefined,
+              flex: layout === 'col' ? undefined : 1,
+              minWidth: layout === 'row' ? 0 : undefined,
+              minHeight: '56px',
+              display: 'flex',
+              alignItems: 'center',
+              border: estaSeleccionado
+                ? '2px solid rgba(255,255,255,0.95)'
+                : '2px solid transparent',
               borderRadius: '8px',
-              color: '#fff',
-              fontSize: fontSizeTwo,
-              fontWeight: '800',
-              letterSpacing: '1.5px',
-              textTransform: 'uppercase',
+              overflow: 'hidden',
               cursor: 'pointer',
-              lineHeight: '1.4',
-              transition: 'filter 0.15s, transform 0.15s',
-              boxShadow: `0 4px 16px ${primario}44`,
+              backgroundColor: estaSeleccionado
+                ? 'rgba(255,255,255,0.97)'
+                : primario,
+              transition:
+                'background-color 0.22s ease, border 0.22s ease, box-shadow 0.22s ease',
+              animation: estaSeleccionado
+                ? 'btnMarcar 0.45s ease forwards'
+                : `opcionEntrar 0.42s cubic-bezier(0.22, 1, 0.36, 1) ${staggerMs}ms backwards`,
+              boxShadow: estaSeleccionado
+                ? `0 4px 20px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.35) inset`
+                : 'none',
             }}
             onMouseOver={(e) => {
-              e.currentTarget.style.filter = 'brightness(0.88)'
-              e.currentTarget.style.transform = 'translateY(-2px)'
+              if (seleccionado !== i) {
+                e.currentTarget.style.filter = 'brightness(0.9)'
+              }
             }}
             onMouseOut={(e) => {
-              e.currentTarget.style.filter = 'brightness(1)'
-              e.currentTarget.style.transform = 'translateY(0)'
-            }}
-            onMouseDown={(e) => {
-              e.currentTarget.style.transform = 'scale(0.97)'
-            }}
-            onMouseUp={(e) => {
-              e.currentTarget.style.transform = 'translateY(-2px)'
+              if (seleccionado !== i) {
+                e.currentTarget.style.filter = 'brightness(1)'
+              }
             }}
           >
-            {opcion.texto}
+            {estaSeleccionado ? (
+              <span
+                aria-hidden
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: '10%',
+                  bottom: '10%',
+                  width: '4px',
+                  background: 'rgba(255,255,255,0.95)',
+                  borderRadius: '0 3px 3px 0',
+                  transformOrigin: 'center left',
+                  animation: 'selBorde 0.32s ease forwards',
+                  pointerEvents: 'none',
+                }}
+              />
+            ) : null}
+            <span
+              style={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding:
+                  layout === 'col'
+                    ? isMobile
+                      ? '0 18px'
+                      : '0 22px'
+                    : isMobile
+                      ? hormigueoFilaMovil
+                        ? '0 4px'
+                        : '0 12px'
+                      : '0 14px',
+                color: estaSeleccionado ? primario : '#fff',
+                fontSize: fontSizeFinal,
+                fontWeight: '800',
+                letterSpacing: letterSpacingFinal,
+                textTransform: 'uppercase',
+                textAlign: 'center',
+                lineHeight: hormigueoFilaMovil ? 1.28 : '1.3',
+                transition: 'color 0.2s ease',
+                ...(hormigueoFilaMovil
+                  ? {
+                      minWidth: 0,
+                      width: '100%',
+                      whiteSpace: 'normal',
+                      overflowWrap: 'break-word',
+                      wordBreak: 'break-word',
+                    }
+                  : {}),
+              }}
+            >
+              {opcion.texto}
+            </span>
           </button>
-        ))}
-      </div>
+        )
+      })
+
+    return (
+      <>
+        {opciones.length > 2 ? (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+              width: '100%',
+              maxWidth: '420px',
+              margin: rootMargin,
+            }}
+          >
+            {mapBotones('col')}
+          </div>
+        ) : (
+          <div
+            style={{
+              display: 'flex',
+              gap: '12px',
+              width: '100%',
+              maxWidth: maxWidthTwo,
+              margin: rootMargin,
+            }}
+          >
+            {mapBotones('row')}
+          </div>
+        )}
+        {renderBarraNivelYContinuar()}
+      </>
     )
   }
 
@@ -1831,52 +2031,111 @@ export default function TestQuestion({
                     minWidth: 0,
                   }}
                 >
-                  {opciones.map((opcion, i) => (
-                    <button
-                      key={`${i}-${opcion.texto}`}
-                      type="button"
-                      onClick={() => onSelect(opcion.puntaje)}
-                      style={{
-                        flex: opciones.length === 2 ? 'none' : 1,
-                        minWidth: 0,
-                        width: opciones.length === 2 ? '100%' : undefined,
-                        padding:
-                          opciones.length === 2 ? '16px 14px' : '18px',
-                        background: primario,
-                        border: 'none',
-                        borderRadius: '10px',
-                        color: '#fff',
-                        fontSize: opciones.length === 2 ? '14px' : '16px',
-                        fontWeight: '800',
-                        letterSpacing:
-                          opciones.length === 2 ? '1.2px' : '2px',
-                        textTransform: 'uppercase',
-                        cursor: 'pointer',
-                        transition: 'filter 0.15s, transform 0.15s',
-                        boxShadow: `0 4px 16px ${primario}44`,
-                        lineHeight: 1.35,
-                        whiteSpace: 'normal',
-                        wordBreak: 'break-word',
-                      }}
-                      onMouseOver={(e) => {
-                        e.currentTarget.style.filter = 'brightness(0.88)'
-                        e.currentTarget.style.transform = 'translateY(-3px)'
-                      }}
-                      onMouseOut={(e) => {
-                        e.currentTarget.style.filter = 'brightness(1)'
-                        e.currentTarget.style.transform = 'translateY(0)'
-                      }}
-                      onMouseDown={(e) => {
-                        e.currentTarget.style.transform = 'scale(0.96)'
-                      }}
-                      onMouseUp={(e) => {
-                        e.currentTarget.style.transform = 'translateY(-3px)'
-                      }}
-                    >
-                      {opcion.texto}
-                    </button>
-                  ))}
+                  {opciones.map((opcion, i) => {
+                    const estaSeleccionado = seleccionado === i
+                    const fontSize =
+                      opciones.length === 2
+                        ? isMobile
+                          ? denseLabels
+                            ? '12px'
+                            : '14px'
+                          : '14px'
+                        : isMobile
+                          ? denseLabels
+                            ? '12px'
+                            : '16px'
+                          : '16px'
+                    const letterSpacing =
+                      opciones.length === 2 ? '1.2px' : '2px'
+                    const staggerMs = 45 + i * 42
+                    return (
+                      <button
+                        key={`${i}-${opcion.texto}`}
+                        type="button"
+                        onClick={() => handleSeleccionar(opcion, i)}
+                        style={{
+                          position: 'relative',
+                          flex: opciones.length === 2 ? 'none' : 1,
+                          minWidth: 0,
+                          width: opciones.length === 2 ? '100%' : undefined,
+                          minHeight: '56px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          border: estaSeleccionado
+                            ? '2px solid rgba(255,255,255,0.95)'
+                            : '2px solid transparent',
+                          borderRadius: '10px',
+                          overflow: 'hidden',
+                          cursor: 'pointer',
+                          backgroundColor: estaSeleccionado
+                            ? 'rgba(255,255,255,0.97)'
+                            : primario,
+                          transition:
+                            'background-color 0.22s ease, border 0.22s ease, box-shadow 0.22s ease',
+                          animation: estaSeleccionado
+                            ? 'btnMarcar 0.45s ease forwards'
+                            : `opcionEntrar 0.42s cubic-bezier(0.22, 1, 0.36, 1) ${staggerMs}ms backwards`,
+                          boxShadow: estaSeleccionado
+                            ? `0 4px 20px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.35) inset`
+                            : 'none',
+                          whiteSpace: 'normal',
+                          wordBreak: 'break-word',
+                        }}
+                        onMouseOver={(e) => {
+                          if (seleccionado !== i) {
+                            e.currentTarget.style.filter = 'brightness(0.9)'
+                          }
+                        }}
+                        onMouseOut={(e) => {
+                          if (seleccionado !== i) {
+                            e.currentTarget.style.filter = 'brightness(1)'
+                          }
+                        }}
+                      >
+                        {estaSeleccionado ? (
+                          <span
+                            aria-hidden
+                            style={{
+                              position: 'absolute',
+                              left: 0,
+                              top: '10%',
+                              bottom: '10%',
+                              width: '4px',
+                              background: 'rgba(255,255,255,0.95)',
+                              borderRadius: '0 3px 3px 0',
+                              transformOrigin: 'center left',
+                              animation: 'selBorde 0.32s ease forwards',
+                              pointerEvents: 'none',
+                            }}
+                          />
+                        ) : null}
+                        <span
+                          style={{
+                            flex: 1,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding:
+                              opciones.length === 2
+                                ? '0 14px'
+                                : '0 18px',
+                            color: estaSeleccionado ? primario : '#fff',
+                            fontSize,
+                            fontWeight: '800',
+                            letterSpacing,
+                            textTransform: 'uppercase',
+                            textAlign: 'center',
+                            lineHeight: 1.35,
+                            transition: 'color 0.2s ease',
+                          }}
+                        >
+                          {opcion.texto}
+                        </span>
+                      </button>
+                    )
+                  })}
                 </div>
+                {renderBarraNivelYContinuar()}
                 {sintomasPersonaje.length > 0 ? (
                   <div
                     style={{
@@ -2025,49 +2284,94 @@ export default function TestQuestion({
                       boxSizing: 'border-box',
                     }}
                   >
-                    {opciones.map((opcion, i) => (
-                      <button
-                        key={`${i}-${opcion.texto}`}
-                        type="button"
-                        onClick={() => onSelect(opcion.puntaje)}
-                        style={{
-                          flex: 1,
-                          minWidth: 0,
-                          padding: '18px',
-                          background: primario,
-                          border: 'none',
-                          borderRadius: '10px',
-                          color: '#fff',
-                          fontSize: '16px',
-                          fontWeight: '800',
-                          letterSpacing: '2px',
-                          textTransform: 'uppercase',
-                          cursor: 'pointer',
-                          transition: 'filter 0.15s, transform 0.15s',
-                          boxShadow: `0 4px 16px ${primario}44`,
-                          whiteSpace: 'normal',
-                          wordBreak: 'break-word',
-                          lineHeight: 1.35,
-                        }}
-                        onMouseOver={(e) => {
-                          e.currentTarget.style.filter = 'brightness(0.88)'
-                          e.currentTarget.style.transform = 'translateY(-3px)'
-                        }}
-                        onMouseOut={(e) => {
-                          e.currentTarget.style.filter = 'brightness(1)'
-                          e.currentTarget.style.transform = 'translateY(0)'
-                        }}
-                        onMouseDown={(e) => {
-                          e.currentTarget.style.transform = 'scale(0.96)'
-                        }}
-                        onMouseUp={(e) => {
-                          e.currentTarget.style.transform = 'translateY(-3px)'
-                        }}
-                      >
-                        {opcion.texto}
-                      </button>
-                    ))}
+                    {opciones.map((opcion, i) => {
+                      const estaSeleccionado = seleccionado === i
+                      const fontSize = denseLabels ? '14px' : '16px'
+                      const staggerMs = 45 + i * 42
+                      return (
+                        <button
+                          key={`${i}-${opcion.texto}`}
+                          type="button"
+                          onClick={() => handleSeleccionar(opcion, i)}
+                          style={{
+                            position: 'relative',
+                            flex: 1,
+                            minWidth: 0,
+                            minHeight: '56px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            border: estaSeleccionado
+                              ? '2px solid rgba(255,255,255,0.95)'
+                              : '2px solid transparent',
+                            borderRadius: '10px',
+                            overflow: 'hidden',
+                            cursor: 'pointer',
+                            backgroundColor: estaSeleccionado
+                              ? 'rgba(255,255,255,0.97)'
+                              : primario,
+                            transition:
+                              'background-color 0.22s ease, border 0.22s ease, box-shadow 0.22s ease',
+                            animation: estaSeleccionado
+                              ? 'btnMarcar 0.45s ease forwards'
+                              : `opcionEntrar 0.42s cubic-bezier(0.22, 1, 0.36, 1) ${staggerMs}ms backwards`,
+                            boxShadow: estaSeleccionado
+                              ? `0 4px 20px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.35) inset`
+                              : 'none',
+                            whiteSpace: 'normal',
+                            wordBreak: 'break-word',
+                          }}
+                          onMouseOver={(e) => {
+                            if (seleccionado !== i) {
+                              e.currentTarget.style.filter = 'brightness(0.9)'
+                            }
+                          }}
+                          onMouseOut={(e) => {
+                            if (seleccionado !== i) {
+                              e.currentTarget.style.filter = 'brightness(1)'
+                            }
+                          }}
+                        >
+                          {estaSeleccionado ? (
+                            <span
+                              aria-hidden
+                              style={{
+                                position: 'absolute',
+                                left: 0,
+                                top: '10%',
+                                bottom: '10%',
+                                width: '4px',
+                                background: 'rgba(255,255,255,0.95)',
+                                borderRadius: '0 3px 3px 0',
+                                transformOrigin: 'center left',
+                                animation: 'selBorde 0.32s ease forwards',
+                                pointerEvents: 'none',
+                              }}
+                            />
+                          ) : null}
+                          <span
+                            style={{
+                              flex: 1,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '0 18px',
+                              color: estaSeleccionado ? primario : '#fff',
+                              fontSize,
+                              fontWeight: '800',
+                              letterSpacing: '2px',
+                              textTransform: 'uppercase',
+                              textAlign: 'center',
+                              lineHeight: 1.35,
+                              transition: 'color 0.2s ease',
+                            }}
+                          >
+                            {opcion.texto}
+                          </span>
+                        </button>
+                      )
+                    })}
                   </div>
+                  {renderBarraNivelYContinuar()}
                   {sintomasPersonaje.length > 0 ? (
                     <div
                       style={{
@@ -2479,116 +2783,7 @@ export default function TestQuestion({
                 })
               )}
 
-              <div
-                style={{
-                  width: '100%',
-                  marginTop: '8px',
-                  animation:
-                    nivelActual != null ? 'fadeIn 0.32s ease' : 'none',
-                }}
-              >
-                <div
-                  style={{
-                    height: '16px',
-                    background: 'rgba(0,0,0,0.08)',
-                    borderRadius: '8px',
-                    overflow: 'hidden',
-                    position: 'relative',
-                    boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.06)',
-                  }}
-                >
-                  {nivelActual ? (
-                    <div
-                      key={`bar-${puntajeSeleccionado}-${seleccionado}`}
-                      style={{
-                        height: '100%',
-                        width: '0%',
-                        maxWidth: '100%',
-                        background: `linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 42%), ${nivelActual.color}`,
-                        borderRadius: '8px',
-                        boxShadow: `0 0 16px ${nivelActual.color}55, 0 2px 6px rgba(0,0,0,0.12)`,
-                        '--barra-width': nivelActual.ancho,
-                        animation: `barraAnimar 0.58s ${barEase} forwards, barraPulsar 2.4s ease-in-out 0.58s infinite`,
-                      }}
-                    />
-                  ) : null}
-                </div>
-
-                {nivelActual ? (
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      marginTop: '10px',
-                      fontSize: '13px',
-                      fontWeight: '700',
-                      color: '#333',
-                      animation:
-                        'etiquetaEntrar 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.52s both',
-                    }}
-                  >
-                    <span
-                      style={{ fontSize: '16px', lineHeight: 1 }}
-                      aria-hidden
-                    >
-                      {nivelActual.icon}
-                    </span>
-                    <span>{nivelActual.etiqueta}</span>
-                  </div>
-                ) : (
-                  <p
-                    style={{
-                      margin: '10px 0 0',
-                      fontSize: '11px',
-                      color: '#888',
-                      fontWeight: '600',
-                    }}
-                  >
-                    Elige una opción para ver el nivel de intensidad.
-                  </p>
-                )}
-
-              </div>
-
-              {mostrarContinuar && puntajeSeleccionado !== null ? (
-                <button
-                  ref={continuarRef}
-                  type="button"
-                  className="tq-continuar"
-                  onClick={handleContinuar}
-                  style={{
-                    marginTop: '14px',
-                    width: '100%',
-                    minHeight: '52px',
-                    padding: '15px 24px',
-                    borderRadius: '7px',
-                    border: 'none',
-                    background: primario,
-                    color: '#fff',
-                    fontSize: '13px',
-                    fontWeight: '800',
-                    letterSpacing: '1.6px',
-                    textTransform: 'uppercase',
-                    cursor: 'pointer',
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
-                    transition:
-                      'transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease',
-                    animation:
-                      'continuarEntrar 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
-                  }}
-                  onMouseOver={(e) => {
-                    e.currentTarget.style.filter = 'brightness(1.06)'
-                    e.currentTarget.style.transform = 'translateY(-1px)'
-                  }}
-                  onMouseOut={(e) => {
-                    e.currentTarget.style.filter = 'brightness(1)'
-                    e.currentTarget.style.transform = 'translateY(0)'
-                  }}
-                >
-                  Continuar
-                </button>
-              ) : null}
+              {renderBarraNivelYContinuar()}
             </div>
           </div>
           )}

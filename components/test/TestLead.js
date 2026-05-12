@@ -2,16 +2,22 @@
 
 import { useState } from 'react'
 
+function correoValido(val) {
+  const s = val.trim()
+  if (s.length < 5 || s.length > 254) return false
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(s)
+}
+
 export default function TestLead({ data, onSubmit, onRegresar: _onRegresar }) {
-  const [telefono, setTelefono] = useState('')
+  const [correo, setCorreo] = useState('')
   const [aceptado, setAceptado] = useState(false)
   const [error, setError] = useState('')
 
   const primario = data?.colorPrimario ?? '#333'
 
   const handleSubmit = () => {
-    if (telefono.length < 10) {
-      setError('Ingresa un número válido de 10 dígitos')
+    if (!correoValido(correo)) {
+      setError('Ingresa un correo electrónico válido')
       return
     }
     if (!aceptado) {
@@ -19,7 +25,7 @@ export default function TestLead({ data, onSubmit, onRegresar: _onRegresar }) {
       return
     }
     setError('')
-    onSubmit(telefono)
+    onSubmit(correo.trim())
   }
 
   return (
@@ -96,14 +102,12 @@ export default function TestLead({ data, onSubmit, onRegresar: _onRegresar }) {
             margin: '0 auto 32px',
           }}
         >
-          Ingresa tu WhatsApp para ver tu resultado y recibir orientación
-          personalizada del Dr. Bello
+          Ingresa tu correo electrónico para ver tu resultado y recibir
+          orientación personalizada de funciona+
         </p>
 
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
             border: `2px solid ${error ? '#C62828' : '#ccc'}`,
             borderRadius: '10px',
             background: '#fff',
@@ -112,42 +116,22 @@ export default function TestLead({ data, onSubmit, onRegresar: _onRegresar }) {
             transition: 'border-color 0.2s',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '0 14px',
-              borderRight: '1.5px solid #eee',
-              height: '52px',
-              flexShrink: 0,
-            }}
-          >
-            <span style={{ fontSize: '20px' }}>🇨🇴</span>
-            <span
-              style={{
-                fontSize: '14px',
-                fontWeight: '700',
-                color: '#555',
-              }}
-            >
-              +57
-            </span>
-          </div>
-
           <input
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel"
-            placeholder="300 000 0000"
-            value={telefono}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            name="email"
+            spellCheck={false}
+            placeholder="tu.correo@ejemplo.com"
+            aria-label="Correo electrónico"
+            value={correo}
             onChange={(e) => {
-              const val = e.target.value.replace(/\D/g, '').slice(0, 10)
-              setTelefono(val)
+              setCorreo(e.target.value)
               setError('')
             }}
             style={{
-              flex: 1,
+              width: '100%',
+              boxSizing: 'border-box',
               border: 'none',
               outline: 'none',
               padding: '0 16px',
@@ -233,9 +217,9 @@ export default function TestLead({ data, onSubmit, onRegresar: _onRegresar }) {
               margin: 0,
             }}
           >
-            Al registrarme acepto que el Dr. Bello pueda contactarme por
-            WhatsApp para orientarme sobre mis resultados. Mis datos no serán
-            compartidos con terceros.
+            Al registrarme acepto que funciona+ pueda contactarme por correo
+            electrónico para orientarme sobre mis resultados. Mis datos no
+            serán compartidos con terceros.
           </p>
         </div>
 
@@ -278,8 +262,8 @@ export default function TestLead({ data, onSubmit, onRegresar: _onRegresar }) {
           }}
         >
           *Este test es orientativo y no reemplaza una consulta médica
-          profesional. Tus datos se usan solo para coordinar seguimiento con el
-          Dr. Bello.
+          profesional. Tus datos (incluido tu correo) se usan solo para
+          coordinar orientación y seguimiento con funciona+.
         </p>
       </div>
     </div>
