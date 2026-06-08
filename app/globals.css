@@ -31,3 +31,8 @@ body {
   --flow-bg-mid: #f8ecef;
   --flow-glow: rgba(107, 26, 46, 0.12);
 }
+
+.theme-creatina {
+  --flow-bg-mid: #fff3e6;
+  --flow-glow: rgba(245, 158, 11, 0.16);
+}

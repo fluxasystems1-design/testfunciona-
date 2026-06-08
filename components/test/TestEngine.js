@@ -86,6 +86,7 @@ export default function TestEngine({ data }) {
     if (preguntaIndex + 1 >= totalPreguntas) {
       const suma = next.reduce((a, b) => a + b, 0)
       setPuntajeTotal(suma)
+      setResultadoCategoria(calcularResultado(suma, data))
       setPaso('lead')
       return
     }
@@ -94,21 +95,19 @@ export default function TestEngine({ data }) {
 
   function handleLead(correoIngresado) {
     setCorreo(correoIngresado)
-    const suma = respuestas.reduce((a, b) => a + b, 0)
-    setPuntajeTotal(suma)
-    const cat = calcularResultado(suma, data)
-    setResultadoCategoria(cat)
+    if (!resultadoCategoria) {
+      const suma = respuestas.reduce((a, b) => a + b, 0)
+      setPuntajeTotal(suma)
+      setResultadoCategoria(calcularResultado(suma, data))
+    }
     setPaso('resultado')
   }
 
   function handleWa() {
-    const correoNote = correo.trim()
-      ? ` Mi correo: ${correo.trim()}.`
-      : ''
-    const resumen = resumenResultado || `${puntajeTotal} puntos`
-    const body = sexo
-      ? `Hola Dr. Bello, soy ${sexo}, hice el test de ${data.titulo} y obtuve: ${resumen}. Me gustaría más información.${correoNote}`
-      : data.mensajeWa(`${correoNote}${resumen}`)
+    const body =
+      typeof data.mensajeWa === 'function'
+        ? data.mensajeWa(resultadoCategoria, puntajeTotal)
+        : 'Hola Dr. Bello, me gustaría más información.'
     const url = `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(body)}`
     if (typeof window !== 'undefined') window.open(url, '_blank')
   }
@@ -296,6 +295,8 @@ export default function TestEngine({ data }) {
         >
           <TestLead
             data={data}
+            puntaje={puntajeTotal}
+            categoria={resultadoCategoria}
             onSubmit={handleLead}
             onRegresar={goBack}
           />
@@ -322,6 +323,7 @@ export default function TestEngine({ data }) {
             puntajeTotal={puntajeTotal}
             categoria={resultadoCategoria}
             onWhatsApp={handleWa}
+            data={data}
           />
         </div>
       </FlowShell>

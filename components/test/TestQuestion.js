@@ -1958,7 +1958,20 @@ export default function TestQuestion({
                 ) : null}
                 {pregunta.animacion === 'palpitaciones' ? (
                   <div style={{ marginTop: '12px', width: '100%' }}>
-                    <AnimPalpitaciones />
+                    {typeof pregunta.imagen === 'string' &&
+                    pregunta.imagen.trim() ? (
+                      <AnimPersonajeImagenFlotante
+                        src={pregunta.imagen.trim()}
+                        alt={
+                          typeof pregunta.imagenAlt === 'string'
+                            ? pregunta.imagenAlt
+                            : undefined
+                        }
+                        isMobile={isPersonajeStacked}
+                      />
+                    ) : (
+                      <AnimPalpitaciones />
+                    )}
                   </div>
                 ) : pregunta.animacion === 'fatiga' ? (
                   <div style={{ marginTop: '12px', width: '100%' }}>
@@ -1991,7 +2004,20 @@ export default function TestQuestion({
                   </div>
                 ) : pregunta.animacion === 'palabras' ? (
                   <div style={{ marginTop: '12px', width: '100%' }}>
-                    <AnimPalabras color={primario} />
+                    {typeof pregunta.imagen === 'string' &&
+                    pregunta.imagen.trim() ? (
+                      <AnimPersonajeImagenFlotante
+                        src={pregunta.imagen.trim()}
+                        alt={
+                          typeof pregunta.imagenAlt === 'string'
+                            ? pregunta.imagenAlt
+                            : undefined
+                        }
+                        isMobile={isPersonajeStacked}
+                      />
+                    ) : (
+                      <AnimPalabras color={primario} />
+                    )}
                   </div>
                 ) : pregunta.animacion === 'olvido' ? (
                   <div style={{ marginTop: '12px', width: '100%' }}>
@@ -2203,7 +2229,20 @@ export default function TestQuestion({
               >
                 <div style={{ flex: '0 0 auto', minWidth: 0 }}>
                   {pregunta.animacion === 'palpitaciones' ? (
-                    <AnimPalpitaciones />
+                    typeof pregunta.imagen === 'string' &&
+                    pregunta.imagen.trim() ? (
+                      <AnimPersonajeImagenFlotante
+                        src={pregunta.imagen.trim()}
+                        alt={
+                          typeof pregunta.imagenAlt === 'string'
+                            ? pregunta.imagenAlt
+                            : undefined
+                        }
+                        isMobile={isPersonajeStacked}
+                      />
+                    ) : (
+                      <AnimPalpitaciones />
+                    )
                   ) : pregunta.animacion === 'fatiga' ? (
                     typeof pregunta.imagen === 'string' &&
                     pregunta.imagen.trim() ? (
@@ -2226,7 +2265,20 @@ export default function TestQuestion({
                   ) : pregunta.animacion === 'calendario' ? (
                     <AnimCalendario color={primario} />
                   ) : pregunta.animacion === 'palabras' ? (
-                    <AnimPalabras color={primario} />
+                    typeof pregunta.imagen === 'string' &&
+                    pregunta.imagen.trim() ? (
+                      <AnimPersonajeImagenFlotante
+                        src={pregunta.imagen.trim()}
+                        alt={
+                          typeof pregunta.imagenAlt === 'string'
+                            ? pregunta.imagenAlt
+                            : undefined
+                        }
+                        isMobile={isPersonajeStacked}
+                      />
+                    ) : (
+                      <AnimPalabras color={primario} />
+                    )
                   ) : pregunta.animacion === 'olvido' ? (
                     <AnimOlvido imagen={pregunta.imagen} />
                   ) : pregunta.animacion === 'sueno' ? (

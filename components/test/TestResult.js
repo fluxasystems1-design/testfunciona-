@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import TestProgress from './TestProgress'
 
 const TOTAL_FLUJO_MACRO = 5
@@ -46,6 +46,67 @@ function badgeForScore(pts) {
   }
 }
 
+function youtubeVideoId(url) {
+  if (!url) return null
+  try {
+    const u = new URL(url)
+    if (u.hostname.includes('youtu.be')) {
+      return u.pathname.replace(/^\//, '').split('/')[0] || null
+    }
+    if (u.hostname.includes('youtube.com')) {
+      const fromQuery = u.searchParams.get('v')
+      if (fromQuery) return fromQuery
+      const parts = u.pathname.split('/').filter(Boolean)
+      const shortsIdx = parts.indexOf('shorts')
+      if (shortsIdx >= 0 && parts[shortsIdx + 1]) return parts[shortsIdx + 1]
+      const embedIdx = parts.indexOf('embed')
+      if (embedIdx >= 0 && parts[embedIdx + 1]) return parts[embedIdx + 1]
+    }
+  } catch {
+    /* URL inválida */
+  }
+  const m = String(url).match(
+    /(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/
+  )
+  return m ? m[1] : null
+}
+
+function sortVideos(videos) {
+  if (!Array.isArray(videos)) return []
+  return [...videos].sort((a, b) => {
+    if (a.principal && !b.principal) return -1
+    if (!a.principal && b.principal) return 1
+    return 0
+  })
+}
+
+const sectionLabelStyle = {
+  fontSize: '10px',
+  fontWeight: '800',
+  color: '#9CA3AF',
+  letterSpacing: '1.6px',
+  textTransform: 'uppercase',
+  margin: '0 0 14px',
+}
+
+function badgeFromCategoria(categoria) {
+  const label = categoria.etiqueta ?? categoria.nivel
+  if (!label || !categoria.color) return null
+
+  const nivel = String(categoria.nivel ?? label).toLowerCase()
+  let emoji = '🟢'
+  if (nivel.includes('priorit')) emoji = '🔴'
+  else if (nivel.includes('atenc')) emoji = '🟡'
+  else if (nivel.includes('equilibr')) emoji = '🟠'
+
+  return {
+    emoji,
+    label,
+    bg: categoria.badgeBg ?? `${categoria.color}22`,
+    color: categoria.color,
+  }
+}
+
 export default function TestResult({
   puntajeTotal,
   categoria,
@@ -72,6 +133,20 @@ export default function TestResult({
   const isMobile = viewport === 'mobile'
   const isTablet = viewport === 'tablet'
   const isDesktop = viewport === 'desktop'
+
+  const videosMostrar = useMemo(
+    () =>
+      sortVideos(data?.videos).filter(
+        (v) =>
+          v &&
+          typeof v.title === 'string' &&
+          v.title.trim() &&
+          typeof v.url === 'string' &&
+          v.url.trim() &&
+          youtubeVideoId(v.url)
+      ),
+    [data?.videos]
+  )
 
   if (!categoria) {
     return (
@@ -100,7 +175,7 @@ export default function TestResult({
     : []
   const pasosMostrar = pasos.slice(0, 3)
   const suplemento = data?.suplementoDestacado ?? null
-  const badge = badgeForScore(pts)
+  const badge = badgeFromCategoria(categoria) ?? badgeForScore(pts)
 
   const heroPadV = isMobile ? 28 : isTablet ? 40 : 52
   const heroPadH = isMobile ? 20 : isTablet ? 40 : 72
@@ -120,7 +195,7 @@ export default function TestResult({
         width: 'calc(100% + 40px)',
         boxSizing: 'border-box',
         minHeight: '100vh',
-        background: '#F4F6F8',
+        background: data?.colorResultadoFondo ?? '#F4F6F8',
         display: 'flex',
         flexDirection: 'column',
         ['--cta-glow']: `${primario}40`,
@@ -457,6 +532,131 @@ export default function TestResult({
             Hablar con el Dr. Bello
           </button>
         </div>
+
+        {videosMostrar.length > 0 && (
+          <div
+            style={{
+              marginTop: 18,
+              background: 'transparent',
+              borderRadius: '16px',
+              animation: 'entrarAbajo 0.55s ease 0.7s both',
+            }}
+          >
+            <p style={sectionLabelStyle}>Aprende más con el Dr. Bello</p>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+                width: '100%',
+              }}
+            >
+              {videosMostrar.map((video, i) => {
+                const videoId = youtubeVideoId(video.url)
+                const esPrincipal = Boolean(video.principal)
+                const thumbW = 120
+                const thumbH = 70
+                return (
+                  <a
+                    key={`${videoId}-${i}`}
+                    href={video.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '14px',
+                      width: '100%',
+                      padding: '12px 14px',
+                      borderRadius: '12px',
+                      background: '#ffffff',
+                      boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
+                      textDecoration: 'none',
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    <img
+                      src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
+                      alt=""
+                      width={thumbW}
+                      height={thumbH}
+                      style={{
+                        width: `${thumbW}px`,
+                        height: `${thumbH}px`,
+                        borderRadius: '8px',
+                        objectFit: 'cover',
+                        flexShrink: 0,
+                        display: 'block',
+                      }}
+                    />
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 4,
+                        flex: 1,
+                        minWidth: 0,
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          alignSelf: 'flex-start',
+                          padding: '3px 8px',
+                          borderRadius: '999px',
+                          background: `${primario}0F`,
+                          border: `1px solid ${primario}33`,
+                          fontSize: 9,
+                          fontWeight: 800,
+                          letterSpacing: '1.4px',
+                          textTransform: 'uppercase',
+                          color: primario,
+                        }}
+                      >
+                        {esPrincipal ? (
+                          <span aria-hidden>🎓</span>
+                        ) : null}
+                        <span>
+                          {esPrincipal ? 'Clase gratuita' : 'Video relacionado'}
+                        </span>
+                      </span>
+                      <div
+                        style={{
+                          fontSize: 14,
+                          fontWeight: 800,
+                          color: '#111827',
+                          lineHeight: 1.35,
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {video.title}
+                      </div>
+                      <span
+                        style={{
+                          marginTop: 2,
+                          fontSize: 12,
+                          fontWeight: 700,
+                          color: primario,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                        }}
+                      >
+                        <span aria-hidden>▶</span>
+                        <span>Ver ahora →</span>
+                      </span>
+                    </div>
+                  </a>
+                )
+              })}
+            </div>
+          </div>
+        )}
 
         <p
           style={{

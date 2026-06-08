@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.107.0",
     "framer-motion": "^12.38.0",
     "lottie-react": "^2.4.1",
     "next": "14.2.18",

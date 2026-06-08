@@ -2,20 +2,29 @@
 
 import { useState } from 'react'
 
+import { saveLead } from '@/lib/saveLead'
+
 function correoValido(val) {
   const s = val.trim()
   if (s.length < 5 || s.length > 254) return false
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(s)
 }
 
-export default function TestLead({ data, onSubmit, onRegresar: _onRegresar }) {
+export default function TestLead({
+  data,
+  puntaje,
+  categoria,
+  onSubmit,
+  onRegresar: _onRegresar,
+}) {
   const [correo, setCorreo] = useState('')
   const [aceptado, setAceptado] = useState(false)
   const [error, setError] = useState('')
+  const [guardando, setGuardando] = useState(false)
 
   const primario = data?.colorPrimario ?? '#333'
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!correoValido(correo)) {
       setError('Ingresa un correo electrónico válido')
       return
@@ -24,8 +33,27 @@ export default function TestLead({ data, onSubmit, onRegresar: _onRegresar }) {
       setError('Debes aceptar los términos para continuar')
       return
     }
+
     setError('')
-    onSubmit(correo.trim())
+    setGuardando(true)
+
+    const email = correo.trim()
+    const categoriaResultado =
+      categoria?.nivel ?? categoria?.etiqueta ?? null
+
+    try {
+      await saveLead({
+        email,
+        testNombre: data?.id ?? '',
+        categoriaResultado,
+        puntaje: Number(puntaje) || 0,
+      })
+    } catch (err) {
+      console.error('[TestLead]', err)
+    } finally {
+      setGuardando(false)
+      onSubmit(email)
+    }
   }
 
   return (
@@ -226,6 +254,7 @@ export default function TestLead({ data, onSubmit, onRegresar: _onRegresar }) {
         <button
           type="button"
           onClick={handleSubmit}
+          disabled={guardando}
           style={{
             width: '100%',
             padding: '16px',
@@ -236,12 +265,14 @@ export default function TestLead({ data, onSubmit, onRegresar: _onRegresar }) {
             fontSize: '15px',
             fontWeight: '800',
             letterSpacing: '1px',
-            cursor: 'pointer',
+            cursor: guardando ? 'wait' : 'pointer',
             textTransform: 'uppercase',
             boxShadow: `0 6px 20px ${primario}44`,
-            transition: 'filter 0.2s, transform 0.2s',
+            transition: 'filter 0.2s, transform 0.2s, opacity 0.2s',
+            opacity: guardando ? 0.85 : 1,
           }}
           onMouseOver={(e) => {
+            if (guardando) return
             e.currentTarget.style.filter = 'brightness(0.9)'
             e.currentTarget.style.transform = 'translateY(-2px)'
           }}
@@ -250,7 +281,28 @@ export default function TestLead({ data, onSubmit, onRegresar: _onRegresar }) {
             e.currentTarget.style.transform = 'translateY(0)'
           }}
         >
-          Ver mis resultados
+          {guardando ? 'Guardando…' : 'Ver mis resultados'}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSubmit('')}
+          disabled={guardando}
+          style={{
+            marginTop: '14px',
+            background: 'transparent',
+            border: 'none',
+            color: '#888',
+            fontSize: '13px',
+            fontWeight: '600',
+            cursor: guardando ? 'not-allowed' : 'pointer',
+            textDecoration: 'underline',
+            textUnderlineOffset: '3px',
+            padding: '8px 12px',
+            opacity: guardando ? 0.6 : 1,
+          }}
+        >
+          Saltar y ver mis resultados
         </button>
 
         <p

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 
 import MagnesioBeamsBackground from '../ui/MagnesioBeamsBackground'
+import MagnesioCoverVideo from '../ui/MagnesioCoverVideo'
 
 const DEFAULT_LEGAL =
   'Herramienta educativa. No reemplaza diagnóstico profesional. Tus datos se usan solo para coordinar seguimiento con el Dr. Bello al indicar tu correo electrónico.'
@@ -985,6 +986,12 @@ export default function TestCover({ data, onStart, onIniciar }) {
       ? data.coverImagen
       : data.coverFoto || ''
 
+  const coverVideoSrc =
+    typeof data.coverVideo === 'string' && data.coverVideo.trim() !== ''
+      ? data.coverVideo.trim()
+      : null
+  const showCoverVideo = Boolean(coverVideoSrc) || data.id === 'magnesio'
+
   const coverLogoSrc =
     typeof data.coverLogo === 'string' && data.coverLogo.trim() !== ''
       ? data.coverLogo.trim()
@@ -1057,11 +1064,10 @@ export default function TestCover({ data, onStart, onIniciar }) {
     '0 0 22px rgba(0,229,255,0.35), 0 8px 28px rgba(0,0,0,0.25)'
   const ctaTextOnWhite = isNeonDarkCover ? NAVY : data.colorPrimario ?? '#1A3A5C'
   const mobileFloatedLogo = Boolean(
-    coverLogoSrc &&
-      ((isNeonDarkCover && data.id === 'magnesio') || coverSolidCta)
+    coverLogoSrc && (isNeonDarkCover || coverSolidCta)
   )
   const hideDrBelloWordmark = Boolean(
-    coverLogoSrc && ((isNeonDarkCover && data.id === 'magnesio') || coverSolidCta)
+    coverLogoSrc && (isNeonDarkCover || coverSolidCta)
   )
   const overlayDesktopCover = isNeonDarkCover
     ? `linear-gradient(to right,
@@ -1209,6 +1215,13 @@ export default function TestCover({ data, onStart, onIniciar }) {
                 overflow: 'hidden',
               }}
             >
+              {showCoverVideo ? (
+                <MagnesioCoverVideo
+                  videoSrc={coverVideoSrc || undefined}
+                  objectPosition="center top"
+                  audioControlCorner="top-right"
+                />
+              ) : (
               <div
                 style={{
                   position: 'absolute',
@@ -1222,12 +1235,14 @@ export default function TestCover({ data, onStart, onIniciar }) {
                   animation: 'revelarFoto 1s ease forwards',
                 }}
               />
+              )}
               <div
                 style={{
                   position: 'absolute',
                   inset: 0,
                   background: overlayPhotoBottom,
                   pointerEvents: 'none',
+                  zIndex: 2,
                 }}
               />
             </div>
@@ -1323,20 +1338,14 @@ export default function TestCover({ data, onStart, onIniciar }) {
               boxSizing: 'border-box',
             }}
           >
-            {isNeonDarkCover && data.id === 'magnesio' ? (
+            {isNeonDarkCover ? (
               <MagnesioBeamsBackground intensity="medium" />
             ) : null}
             <PanelRayosDeLuz neon={isNeonDarkCover} />
             {isNeonDarkCover ? (
               <NeonMedicalTextColumn
                 variant="mobile"
-                mobileLogoFloated={
-                  Boolean(
-                    isNeonDarkCover &&
-                      data.id === 'magnesio' &&
-                      coverLogoSrc
-                  )
-                }
+                mobileLogoFloated={Boolean(isNeonDarkCover && coverLogoSrc)}
                 data={data}
                 headline={headline}
                 legal={legal}
@@ -1614,20 +1623,29 @@ export default function TestCover({ data, onStart, onIniciar }) {
             flexGrow: 0,
             position: 'relative',
             overflow: 'hidden',
-            backgroundImage: desktopCoverImg
-              ? `url(${desktopCoverImg})`
-              : undefined,
+            backgroundImage:
+              !showCoverVideo && desktopCoverImg
+                ? `url(${desktopCoverImg})`
+                : undefined,
             backgroundSize: 'cover',
             backgroundPosition: 'center center',
+            backgroundColor: showCoverVideo ? '#222' : undefined,
             animation: 'revelarFoto 1.2s ease forwards',
           }}
         >
+          {showCoverVideo ? (
+            <MagnesioCoverVideo
+              videoSrc={coverVideoSrc || undefined}
+              objectPosition="center center"
+            />
+          ) : null}
           <div
             style={{
               position: 'absolute',
               inset: 0,
               background: overlayDesktopCover,
               pointerEvents: 'none',
+              zIndex: 2,
             }}
           />
         </div>
@@ -1644,23 +1662,17 @@ export default function TestCover({ data, onStart, onIniciar }) {
             display: 'flex',
             flexDirection: 'column',
             justifyContent:
-              isNeonDarkCover && data.id === 'magnesio'
-                ? 'flex-start'
-                : hideDrBelloWordmark
-                  ? 'flex-start'
-                  : 'center',
+              isNeonDarkCover || hideDrBelloWordmark ? 'flex-start' : 'center',
             padding:
-              isNeonDarkCover && data.id === 'magnesio'
+              isNeonDarkCover || hideDrBelloWordmark
                 ? '10px 40px 20px'
-                : hideDrBelloWordmark
-                  ? '10px 40px 20px'
-                  : '0 56px',
+                : '0 56px',
             position: 'relative',
             zIndex: 5,
             overflow: 'hidden',
           }}
         >
-          {isNeonDarkCover && data.id === 'magnesio' ? (
+          {isNeonDarkCover ? (
             <MagnesioBeamsBackground intensity="strong" />
           ) : null}
           <PanelRayosDeLuz neon={isNeonDarkCover} />
