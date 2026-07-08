@@ -3,67 +3,72 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
-import MagnesioBeamsBackground from '../ui/MagnesioBeamsBackground'
 import MagnesioCoverVideo from '../ui/MagnesioCoverVideo'
 
 const HOME_VIDEO_URL =
   'https://res.cloudinary.com/dtqn1cqpj/video/upload/v1780883647/VID-20260605-WA0011_n4p0bc.mp4'
 
 const CYAN = '#00E5FF'
-const PANEL_BG = '#050F2E'
+const BRAND_PURPLE = '#A78BFA'
+const BRAND_PURPLE_STRONG = '#8B6FD6'
+const PANEL_BG = '#F3F4F6'
+const TEXT_PRIMARY = '#111827'
+const TEXT_SECONDARY = 'rgba(17, 24, 39, 0.62)'
+const TEXT_MUTED = 'rgba(17, 24, 39, 0.42)'
 const LOGO_SRC = '/images/logo.png'
+const DESKTOP_SIDE_INSET = 16
+const DESKTOP_SIDE_INSET_RIGHT = 20
 
 const TEST_LINKS = [
   {
     href: '/magnesio',
-    tag: 'Test de magnesio',
-    headline: '¿Calambres, mal sueño o fatiga sin explicación?',
-    subtext:
-      'Descubre si tus niveles de magnesio están afectando tu cuerpo',
-    icon: '⚕️',
+    tag: 'Magnesio',
+    headline: '¿Calambres, mal sueño o fatiga?',
+    iconSrc: '/images/home/magnesio.png',
     accent: '#00E5FF',
   },
   {
     href: '/fatiga-cerebral',
-    tag: 'Test de fatiga cerebral',
-    headline: '¿No puedes concentrarte o te sientes agotado mentalmente?',
-    subtext:
-      'Evalúa el estado de tu energía cognitiva en menos de 3 minutos',
-    icon: '🧠',
+    tag: 'Fatiga cerebral',
+    headline: '¿Agotamiento mental o sin concentración?',
+    iconSrc: '/images/home/fatiga-cerebral.png',
     accent: '#2E6DA4',
   },
   {
     href: '/creatina',
-    tag: 'Test de Creatina',
-    headline: '¿Sientes que tu cuerpo no rinde como antes, aunque te esfuerces?',
-    subtext:
-      'Descubre si tu músculo y energía necesitan soporte con creatina',
-    icon: '💪',
+    tag: 'Creatina',
+    headline: '¿Tu cuerpo ya no rinde igual?',
+    iconSrc: '/images/home/creatina.png',
     accent: '#F59E0B',
   },
   {
     href: '/alzheimer',
-    tag: 'Test de memoria (factores)',
-    headline: '¿Olvidas cosas con frecuencia o sientes niebla mental?',
-    subtext:
-      'Conoce tu nivel de riesgo cognitivo con un test interactivo',
-    icon: '🔬',
+    tag: 'Memoria',
+    headline: '¿Olvidos o niebla mental?',
+    iconSrc: '/images/home/alzheimer.png',
     accent: '#2E7D52',
   },
   {
     href: '/migrana',
-    tag: 'Test de migraña',
-    headline: '¿Sufres dolores de cabeza frecuentes o migrañas intensas?',
-    subtext:
-      'Identifica el perfil de tu migraña y recibe orientación personalizada',
-    icon: '⚡',
+    tag: 'Migraña',
+    headline: '¿Dolores de cabeza o migrañas fuertes?',
+    iconSrc: '/images/home/migrana.png',
     accent: '#C0394F',
   },
 ]
 
-function CtaArrow({ stroke = CYAN }) {
+const MOBILE_MAX = 640
+const DESKTOP_MIN = 1100
+
+function getViewport(width) {
+  if (width <= MOBILE_MAX) return 'phone'
+  if (width < DESKTOP_MIN) return 'tablet'
+  return 'desktop'
+}
+
+function CtaArrow({ stroke = CYAN, size = 14 }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
         d="M5 12h14M13 6l6 6-6 6"
         stroke={stroke}
@@ -75,58 +80,63 @@ function CtaArrow({ stroke = CYAN }) {
   )
 }
 
-function TestSymptomCard({ item, isDesktop = false }) {
+function TestSymptomCard({ item, cardSize = 'phone' }) {
+  const isDesktop = cardSize === 'desktop'
+  const iconSize = cardSize === 'desktop' ? 104 : cardSize === 'tablet' ? 92 : 88
+  const btnSize = cardSize === 'desktop' ? 34 : 32
+
   return (
     <Link
       href={item.href}
       style={{
         display: 'flex',
-        alignItems: 'stretch',
-        gap: isDesktop ? 14 : 12,
+        alignItems: 'center',
+        gap: cardSize === 'tablet' ? 12 : isDesktop ? 10 : 8,
         width: '100%',
-        padding: isDesktop ? '18px 16px 18px 18px' : '16px 12px 16px 14px',
-        borderRadius: '16px',
-        border: `1.5px solid ${item.accent}66`,
+        padding:
+          cardSize === 'tablet'
+            ? '12px 14px 12px 16px'
+            : isDesktop
+              ? '10px 12px 10px 14px'
+              : '12px 10px 12px 12px',
+        borderRadius: isDesktop ? 14 : 16,
+        border: `1.5px solid ${item.accent}55`,
         borderLeft: `4px solid ${item.accent}`,
-        background: `linear-gradient(135deg, ${item.accent}14 0%, rgba(255,255,255,0.04) 48%, rgba(5,15,46,0.2) 100%)`,
-        color: '#fff',
+        background: `linear-gradient(135deg, #ffffff 0%, ${item.accent}0c 52%, ${item.accent}18 100%)`,
+        color: TEXT_PRIMARY,
         textDecoration: 'none',
-        boxShadow: `0 8px 28px rgba(0,0,0,0.28), 0 0 0 1px ${item.accent}18`,
+        boxShadow: `0 4px 18px rgba(17, 24, 39, 0.08), 0 0 0 1px ${item.accent}14`,
         transition:
           'background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
         boxSizing: 'border-box',
       }}
       onMouseOver={(e) => {
-        e.currentTarget.style.background = `linear-gradient(135deg, ${item.accent}22 0%, rgba(255,255,255,0.08) 50%, rgba(5,15,46,0.15) 100%)`
+        e.currentTarget.style.background = `linear-gradient(135deg, #ffffff 0%, ${item.accent}16 55%, ${item.accent}24 100%)`
         e.currentTarget.style.transform = 'translateY(-2px)'
-        e.currentTarget.style.boxShadow = `0 12px 36px rgba(0,0,0,0.34), 0 0 24px ${item.accent}28`
-        e.currentTarget.style.borderColor = `${item.accent}99`
+        e.currentTarget.style.boxShadow = `0 10px 28px rgba(17, 24, 39, 0.12), 0 0 20px ${item.accent}22`
+        e.currentTarget.style.borderColor = `${item.accent}88`
       }}
       onMouseOut={(e) => {
-        e.currentTarget.style.background = `linear-gradient(135deg, ${item.accent}14 0%, rgba(255,255,255,0.04) 48%, rgba(5,15,46,0.2) 100%)`
+        e.currentTarget.style.background = `linear-gradient(135deg, #ffffff 0%, ${item.accent}0c 52%, ${item.accent}18 100%)`
         e.currentTarget.style.transform = 'translateY(0)'
-        e.currentTarget.style.boxShadow = `0 8px 28px rgba(0,0,0,0.28), 0 0 0 1px ${item.accent}18`
-        e.currentTarget.style.borderColor = `${item.accent}66`
+        e.currentTarget.style.boxShadow = `0 4px 18px rgba(17, 24, 39, 0.08), 0 0 0 1px ${item.accent}14`
+        e.currentTarget.style.borderColor = `${item.accent}55`
       }}
     >
-      <span
-        aria-hidden
+      <img
+        src={item.iconSrc}
+        alt=""
+        width={iconSize}
+        height={iconSize}
         style={{
-          width: isDesktop ? 44 : 40,
-          height: isDesktop ? 44 : 40,
-          borderRadius: '12px',
-          background: `${item.accent}20`,
-          border: `1px solid ${item.accent}44`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: isDesktop ? 20 : 18,
+          width: iconSize,
+          height: iconSize,
+          minWidth: iconSize,
+          objectFit: 'contain',
+          display: 'block',
           flexShrink: 0,
-          alignSelf: 'center',
         }}
-      >
-        {item.icon}
-      </span>
+      />
 
       <span
         style={{
@@ -134,7 +144,7 @@ function TestSymptomCard({ item, isDesktop = false }) {
           minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
-          gap: 6,
+          gap: isDesktop ? 4 : 5,
           paddingRight: 4,
         }}
       >
@@ -142,16 +152,19 @@ function TestSymptomCard({ item, isDesktop = false }) {
           style={{
             display: 'inline-flex',
             alignSelf: 'flex-start',
-            fontSize: 9,
+            width: 'fit-content',
+            maxWidth: '100%',
+            fontSize: isDesktop ? 7 : 7,
             fontWeight: 800,
-            letterSpacing: '0.1em',
+            letterSpacing: '0.04em',
             textTransform: 'uppercase',
             color: item.accent,
             background: `${item.accent}18`,
             border: `1px solid ${item.accent}44`,
             borderRadius: 99,
-            padding: '3px 8px',
-            lineHeight: 1.2,
+            padding: isDesktop ? '2px 5px' : '2px 6px',
+            lineHeight: 1.1,
+            whiteSpace: 'nowrap',
           }}
         >
           {item.tag}
@@ -159,33 +172,27 @@ function TestSymptomCard({ item, isDesktop = false }) {
         <span
           style={{
             display: 'block',
-            fontSize: isDesktop ? 16 : 'clamp(14px, 3.8vw, 15px)',
+            fontSize:
+              cardSize === 'desktop'
+                ? 14
+                : cardSize === 'tablet'
+                  ? 15
+                  : 'clamp(13px, 3.6vw, 15px)',
             fontWeight: 800,
-            lineHeight: 1.3,
+            lineHeight: 1.22,
             letterSpacing: '-0.02em',
-            color: '#fff',
+            color: TEXT_PRIMARY,
           }}
         >
           {item.headline}
-        </span>
-        <span
-          style={{
-            display: 'block',
-            fontSize: isDesktop ? 12 : 11,
-            fontWeight: 500,
-            color: 'rgba(255,255,255,0.58)',
-            lineHeight: 1.45,
-          }}
-        >
-          {item.subtext}
         </span>
       </span>
 
       <span
         aria-hidden
         style={{
-          width: isDesktop ? 40 : 36,
-          height: isDesktop ? 40 : 36,
+          width: btnSize,
+          height: btnSize,
           borderRadius: '50%',
           background: item.accent,
           display: 'flex',
@@ -196,128 +203,279 @@ function TestSymptomCard({ item, isDesktop = false }) {
           boxShadow: `0 4px 14px ${item.accent}55`,
         }}
       >
-        <CtaArrow stroke="#fff" />
+        <CtaArrow stroke="#fff" size={cardSize === 'desktop' ? 13 : 12} />
       </span>
     </Link>
   )
 }
 
-function ContentPanel({ isDesktop = false }) {
+const CAPSULE_SUBTITLE =
+  'Diseñé estas evaluaciones orientativas para ayudarte a entender cómo te sientes. Cada una toma menos de 3 minutos.'
+
+function HomeIntro({
+  isDesktop = false,
+  compact = false,
+  capsule = false,
+  showSubtitle = true,
+}) {
   return (
-    <div
-      style={{
-        position: 'relative',
-        zIndex: 2,
-        width: '100%',
-        maxWidth: isDesktop ? 520 : 'min(100%, 520px)',
-        margin: isDesktop ? undefined : '0 auto',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'stretch',
-        gap: isDesktop ? 12 : 10,
-        boxSizing: 'border-box',
-      }}
-    >
+    <>
       <div
         style={{
           display: 'inline-flex',
           alignItems: 'center',
           gap: 8,
           alignSelf: 'flex-start',
-          background: 'rgba(255,255,255,0.08)',
-          border: `1px solid ${CYAN}`,
+          background: 'rgba(255,255,255,0.85)',
+          border: `1px solid ${BRAND_PURPLE}`,
           borderRadius: 99,
-          padding: isDesktop ? '5px 12px' : '6px 14px',
-          marginBottom: isDesktop ? 4 : 2,
+          padding: capsule ? '6px 14px' : compact ? '5px 12px' : isDesktop ? '5px 12px' : '6px 14px',
+          marginBottom: capsule ? 10 : compact ? 8 : isDesktop ? 4 : 2,
         }}
       >
-        <span style={{ fontSize: 14 }} aria-hidden>
+        <span style={{ fontSize: capsule ? 15 : compact ? 13 : 14 }} aria-hidden>
           🩺
         </span>
         <span
           style={{
-            fontSize: 10,
+            fontSize: capsule ? 11 : compact ? 10 : 10,
             fontWeight: 800,
-            color: CYAN,
+            color: BRAND_PURPLE_STRONG,
             letterSpacing: '1.6px',
             textTransform: 'uppercase',
           }}
         >
-          4 evaluaciones disponibles
+          5 evaluaciones listas para ti
         </span>
       </div>
 
       <p
         style={{
-          margin: '0 0 6px',
-          fontSize: isDesktop ? 'clamp(26px, 2.4vw, 36px)' : 'clamp(22px, 6vw, 28px)',
+          margin: capsule ? '0 0 0' : '0 0 6px',
+          fontSize: capsule
+            ? 'clamp(28px, 3.2vw, 42px)'
+            : compact
+              ? 'clamp(20px, 2vw, 26px)'
+              : isDesktop
+                ? 'clamp(26px, 2.4vw, 36px)'
+                : 'clamp(22px, 6vw, 28px)',
           fontWeight: 900,
-          lineHeight: 1.08,
+          lineHeight: capsule ? 1.05 : 1.1,
           letterSpacing: '-0.03em',
-          color: '#fff',
+          color: TEXT_PRIMARY,
         }}
       >
-        Elige tu test
-        <span style={{ display: 'block', color: CYAN, textShadow: '0 0 28px rgba(0,229,255,0.28)' }}>
-          de bienestar
-        </span>
+        Elige tu test{' '}
+        <span style={{ color: BRAND_PURPLE_STRONG }}>de bienestar</span>
       </p>
 
-      <p
-        style={{
-          margin: '0 0 14px',
-          fontSize: isDesktop ? 14 : 13,
-          lineHeight: 1.5,
-          color: 'rgba(255,255,255,0.62)',
-          fontWeight: 500,
-        }}
-      >
-        Evaluaciones orientativas diseñadas por el Dr. Bello. Menos de 3 minutos
-        cada una.
-      </p>
+      {showSubtitle ? (
+        <p
+          style={{
+            margin: 0,
+            fontSize: capsule ? 15 : compact ? 13 : isDesktop ? 14 : 13,
+            lineHeight: 1.5,
+            color: TEXT_SECONDARY,
+            fontWeight: 500,
+            maxWidth: capsule ? 'none' : undefined,
+          }}
+        >
+          {CAPSULE_SUBTITLE}
+        </p>
+      ) : null}
+    </>
+  )
+}
 
-      <nav
-        aria-label="Tests de salud"
+function DesktopHeroCapsule() {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 14,
+        padding: '28px 32px',
+        borderRadius: 24,
+        background: '#ffffff',
+        border: '1px solid rgba(17, 24, 39, 0.1)',
+        boxShadow:
+          '0 10px 40px rgba(17, 24, 39, 0.1), 0 0 0 1px rgba(17, 24, 39, 0.04)',
+        marginBottom: 20,
+        flexShrink: 0,
+        width: '100%',
+        boxSizing: 'border-box',
+      }}
+    >
+      <div
         style={{
           display: 'flex',
-          flexDirection: 'column',
-          gap: isDesktop ? 12 : 10,
+          alignItems: 'flex-start',
+          gap: 28,
           width: '100%',
         }}
       >
-        {TEST_LINKS.map((item) => (
-          <TestSymptomCard key={item.href} item={item} isDesktop={isDesktop} />
-        ))}
-      </nav>
+        <img
+          src={LOGO_SRC}
+          alt="FuncionA+ by Doctor Bello"
+          style={{
+            display: 'block',
+            width: 'auto',
+            height: 'auto',
+            maxHeight: 148,
+            objectFit: 'contain',
+            flexShrink: 0,
+          }}
+        />
+        <div
+          style={{
+            flex: 1,
+            minWidth: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+          }}
+        >
+          <HomeIntro isDesktop capsule showSubtitle={false} />
+        </div>
+      </div>
 
       <p
         style={{
-          margin: isDesktop ? '14px 0 0' : '12px 0 0',
-          fontSize: 10,
-          color: 'rgba(255,255,255,0.35)',
+          margin: 0,
+          width: '100%',
+          fontSize: 15,
           lineHeight: 1.55,
+          color: TEXT_SECONDARY,
+          fontWeight: 500,
         }}
       >
-        Herramientas educativas. No reemplazan diagnóstico profesional.
+        {CAPSULE_SUBTITLE}
       </p>
     </div>
   )
 }
 
+function TestLinksNav({ cardSize = 'phone' }) {
+  const isDesktop = cardSize === 'desktop'
+  return (
+    <nav
+      aria-label="Tests de salud"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: isDesktop ? 6 : cardSize === 'tablet' ? 8 : 8,
+        width: '100%',
+        paddingLeft: isDesktop ? DESKTOP_SIDE_INSET : 0,
+        paddingRight: isDesktop ? DESKTOP_SIDE_INSET_RIGHT : 0,
+      }}
+    >
+      {TEST_LINKS.map((item) => (
+        <TestSymptomCard key={item.href} item={item} cardSize={cardSize} />
+      ))}
+    </nav>
+  )
+}
+
+function ContentPanel({ cardSize = 'phone' }) {
+  const isDesktop = cardSize === 'desktop'
+  return (
+    <div
+      style={{
+        position: 'relative',
+        zIndex: 2,
+        width: '100%',
+        maxWidth:
+          cardSize === 'tablet'
+            ? 720
+            : isDesktop
+              ? 520
+              : 'min(100%, 520px)',
+        margin: isDesktop || cardSize === 'tablet' ? '0 auto' : '0 auto',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        gap: 10,
+        boxSizing: 'border-box',
+      }}
+    >
+      <HomeIntro isDesktop={isDesktop} compact={!isDesktop} />
+
+      <TestLinksNav cardSize={cardSize} />
+
+      <p
+        style={{
+          margin: isDesktop ? '8px 0 0' : '10px 0 0',
+          fontSize: 9,
+          color: TEXT_MUTED,
+          lineHeight: 1.55,
+        }}
+      >
+        Herramientas educativas: no reemplazan una consulta médica conmigo.
+      </p>
+    </div>
+  )
+}
+
+function DesktopContentPanel() {
+  return (
+    <div
+      style={{
+        position: 'relative',
+        zIndex: 2,
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        gap: 0,
+        boxSizing: 'border-box',
+      }}
+    >
+      <div
+        style={{
+          padding: `0 ${DESKTOP_SIDE_INSET_RIGHT}px 0 ${DESKTOP_SIDE_INSET}px`,
+        }}
+      >
+        <DesktopHeroCapsule />
+      </div>
+      <div
+        style={{
+          width: '100%',
+          boxSizing: 'border-box',
+        }}
+      >
+        <TestLinksNav cardSize="desktop" />
+        <p
+          style={{
+            margin: '8px 0 0',
+            padding: `0 ${DESKTOP_SIDE_INSET_RIGHT}px 0 ${DESKTOP_SIDE_INSET}px`,
+            fontSize: 9,
+            color: TEXT_MUTED,
+            lineHeight: 1.55,
+          }}
+        >
+          Herramientas educativas: no reemplazan una consulta médica conmigo.
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export default function HomeLanding() {
-  const [isMobile, setIsMobile] = useState(false)
+  const [viewport, setViewport] = useState('desktop')
 
   useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 641)
+    const check = () => setViewport(getViewport(window.innerWidth))
     check()
     window.addEventListener('resize', check)
     return () => window.removeEventListener('resize', check)
   }, [])
 
-  if (isMobile) {
+  if (viewport === 'phone') {
     return (
       <div
+        className="cover-mobile-shell"
         style={{
+          '--cover-fade-end': PANEL_BG,
           display: 'flex',
           flexDirection: 'column',
           minHeight: '100vh',
@@ -329,43 +487,21 @@ export default function HomeLanding() {
         }}
       >
         <div style={{ position: 'relative', flexShrink: 0, zIndex: 1 }}>
-          <div
-            style={{
-              height: '63vh',
-              position: 'relative',
-              overflow: 'hidden',
-            }}
-          >
+          <div className="cover-mobile-video">
             <MagnesioCoverVideo
               videoSrc={HOME_VIDEO_URL}
-              objectPosition="center top"
+              objectPosition="center 18%"
               audioControlCorner="top-right"
             />
-            <div
-              aria-hidden
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: '32%',
-                background: `linear-gradient(to bottom,
-                  transparent 0%,
-                  rgba(5, 15, 46, 0.18) 42%,
-                  rgba(5, 15, 46, 0.62) 78%,
-                  ${PANEL_BG} 100%)`,
-                pointerEvents: 'none',
-                zIndex: 2,
-              }}
-            />
+            <div aria-hidden className="cover-mobile-video-fade" />
           </div>
         </div>
 
         <div
+          className="cover-mobile-logo"
           style={{
             position: 'absolute',
             left: '50%',
-            top: 'calc(63vh + 22px)',
             transform: 'translate(-50%, -50%)',
             zIndex: 60,
             lineHeight: 0,
@@ -398,8 +534,64 @@ export default function HomeLanding() {
             overflow: 'hidden',
           }}
         >
-          <MagnesioBeamsBackground intensity="medium" />
-          <ContentPanel />
+          <ContentPanel cardSize="phone" />
+        </div>
+      </div>
+    )
+  }
+
+  if (viewport === 'tablet') {
+    return (
+      <div
+        className="cover-mobile-shell cover-tablet-shell"
+        style={{
+          '--cover-fade-end': PANEL_BG,
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: '100vh',
+          width: '100%',
+          overflowX: 'hidden',
+          overflowY: 'auto',
+          background: PANEL_BG,
+          fontFamily: 'var(--font-montserrat), var(--font-poppins), system-ui, sans-serif',
+        }}
+      >
+        <div style={{ position: 'relative', flexShrink: 0, zIndex: 1 }}>
+          <div className="cover-mobile-video cover-tablet-video">
+            <MagnesioCoverVideo
+              videoSrc={HOME_VIDEO_URL}
+              objectFit="contain"
+              objectPosition="center center"
+              audioControlCorner="top-right"
+            />
+          </div>
+        </div>
+
+        <div
+          style={{
+            flex: '0 0 auto',
+            background: PANEL_BG,
+            marginTop: '-1px',
+            padding: '24px max(28px, 4vw) max(32px, calc(20px + env(safe-area-inset-bottom, 0px)))',
+            position: 'relative',
+            zIndex: 2,
+          }}
+        >
+          <div style={{ maxWidth: 720, margin: '0 auto' }}>
+            <DesktopHeroCapsule />
+            <TestLinksNav cardSize="tablet" />
+            <p
+              style={{
+                margin: '12px 0 0',
+                fontSize: 10,
+                color: TEXT_MUTED,
+                lineHeight: 1.55,
+                textAlign: 'center',
+              }}
+            >
+              Herramientas educativas: no reemplazan una consulta médica conmigo.
+            </p>
+          </div>
         </div>
       </div>
     )
@@ -409,7 +601,7 @@ export default function HomeLanding() {
     <div
       style={{
         width: '100vw',
-        height: '100vh',
+        minHeight: '100vh',
         display: 'flex',
         flexDirection: 'row',
         overflow: 'hidden',
@@ -420,15 +612,17 @@ export default function HomeLanding() {
       <div
         style={{
           width: '50%',
-          height: '100%',
-          position: 'relative',
+          height: '100vh',
+          position: 'sticky',
+          top: 0,
+          alignSelf: 'flex-start',
           overflow: 'hidden',
           flexShrink: 0,
         }}
       >
         <MagnesioCoverVideo
           videoSrc={HOME_VIDEO_URL}
-          objectPosition="center center"
+          objectPosition="center 20%"
           audioControlCorner="bottom-right"
         />
       </div>
@@ -436,34 +630,20 @@ export default function HomeLanding() {
       <div
         style={{
           width: '50%',
-          height: '100%',
+          height: '100vh',
           background: PANEL_BG,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-start',
-          padding: '32px 48px 28px',
+          padding: '16px 24px 20px 0',
           position: 'relative',
-          overflow: 'hidden',
+          overflowY: 'auto',
+          overflowX: 'hidden',
           flexShrink: 0,
+          boxSizing: 'border-box',
         }}
       >
-        <MagnesioBeamsBackground intensity="strong" />
-        <img
-          src={LOGO_SRC}
-          alt="FuncionA+ by Doctor Bello"
-          style={{
-            position: 'relative',
-            zIndex: 2,
-            maxHeight: 100,
-            width: 'auto',
-            marginBottom: 20,
-            objectFit: 'contain',
-            alignSelf: 'flex-start',
-          }}
-        />
-        <div style={{ position: 'relative', zIndex: 2 }}>
-          <ContentPanel isDesktop />
-        </div>
+        <DesktopContentPanel />
       </div>
     </div>
   )

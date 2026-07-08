@@ -123,6 +123,7 @@ function VideoCtrlBtn({ active, highlight, children, style, ...props }) {
 
 export default function MagnesioCoverVideo({
   objectPosition = 'center center',
+  objectFit = 'cover',
   /** En móvil el clip-path recorta abajo; controles arriba */
   audioControlCorner = 'bottom-right',
   videoSrc = MAGNESIO_COVER_VIDEO_URL,
@@ -205,7 +206,7 @@ export default function MagnesioCoverVideo({
           inset: 0,
           width: '100%',
           height: '100%',
-          objectFit: 'cover',
+          objectFit,
           objectPosition,
           zIndex: 0,
           pointerEvents: 'none',

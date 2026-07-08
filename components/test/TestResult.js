@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import TestProgress from './TestProgress'
+import TestProductRecommendation from './TestProductRecommendation'
 
 const TOTAL_FLUJO_MACRO = 5
 const PASO_RESULTADO_INDEX = 4
@@ -175,6 +176,7 @@ export default function TestResult({
     : []
   const pasosMostrar = pasos.slice(0, 3)
   const suplemento = data?.suplementoDestacado ?? null
+  const recomendacionDoctor = categoria.recomendacionDoctor ?? ''
   const badge = badgeFromCategoria(categoria) ?? badgeForScore(pts)
 
   const heroPadV = isMobile ? 28 : isTablet ? 40 : 52
@@ -395,66 +397,12 @@ export default function TestResult({
           </div>
         )}
 
-        {suplemento && (
-          <div
-            style={{
-              background: '#fff',
-              borderRadius: '16px',
-              padding: `${cardPad}px`,
-              marginBottom: 14,
-              boxShadow: '0 2px 14px rgba(0,0,0,0.06)',
-              border: `2px solid ${primario}30`,
-              animation: 'entrarAbajo 0.55s ease 0.48s both',
-            }}
-          >
-            <p
-              style={{
-                fontSize: '10px',
-                fontWeight: '800',
-                color: '#9CA3AF',
-                letterSpacing: '1.6px',
-                textTransform: 'uppercase',
-                margin: '0 0 12px',
-              }}
-            >
-              Lo que el Dr. Bello recomienda para tu perfil
-            </p>
-            <p
-              style={{
-                fontSize: isMobile ? 17 : 18,
-                fontWeight: '800',
-                color: primario,
-                margin: '0 0 8px',
-                lineHeight: 1.25,
-              }}
-            >
-              {suplemento.nombre}
-            </p>
-            <p
-              style={{
-                fontSize: isMobile ? 14 : 15,
-                color: '#4b5563',
-                lineHeight: 1.6,
-                margin: '0 0 12px',
-              }}
-            >
-              {suplemento.descripcion}
-            </p>
-            {suplemento.nota ? (
-              <p
-                style={{
-                  fontSize: '12px',
-                  color: '#9CA3AF',
-                  fontStyle: 'italic',
-                  margin: 0,
-                  lineHeight: 1.5,
-                }}
-              >
-                ⚕️ {suplemento.nota}
-              </p>
-            ) : null}
-          </div>
-        )}
+        <TestProductRecommendation
+          suplemento={suplemento}
+          recomendacionDoctor={recomendacionDoctor}
+          colorPrimario={primario}
+          isMobile={isMobile}
+        />
 
         <div
           style={{
@@ -464,40 +412,6 @@ export default function TestResult({
             animation: 'entrarAbajo 0.55s ease 0.62s both',
           }}
         >
-          <button
-            type="button"
-            onClick={onWhatsApp}
-            style={{
-              background: primario,
-              color: '#fff',
-              border: 'none',
-              borderRadius: '12px',
-              padding: isMobile ? '16px 20px' : '17px 24px',
-              fontSize: isMobile ? 14 : 15,
-              fontWeight: '800',
-              cursor: 'pointer',
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              letterSpacing: '0.2px',
-              animation: 'pulsarCTA 2.5s ease 1.4s infinite',
-              transition: 'filter 0.2s ease, transform 0.2s ease',
-              WebkitTapHighlightColor: 'transparent',
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.filter = 'brightness(0.92)'
-              e.currentTarget.style.transform = 'translateY(-2px)'
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.filter = 'brightness(1)'
-              e.currentTarget.style.transform = 'translateY(0)'
-            }}
-          >
-            Ver suplemento recomendado →
-          </button>
-
           <button
             type="button"
             onClick={onWhatsApp}

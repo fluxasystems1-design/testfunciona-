@@ -36,3 +36,85 @@ body {
   --flow-bg-mid: #fff3e6;
   --flow-glow: rgba(245, 158, 11, 0.16);
 }
+
+/* Portadas móvil: video + difuminado corto (no tapar el rostro en pantallas bajas) */
+.cover-mobile-shell {
+  --cover-video-h: clamp(220px, 58vh, 480px);
+  --cover-fade-h: min(22%, 96px);
+  --cover-fade-end: #050f2e;
+}
+
+.cover-mobile-video {
+  height: var(--cover-video-h);
+  position: relative;
+  overflow: hidden;
+}
+
+.cover-mobile-video-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--cover-fade-h);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--cover-fade-end) 8%, transparent) 55%,
+    color-mix(in srgb, var(--cover-fade-end) 45%, transparent) 82%,
+    var(--cover-fade-end) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cover-mobile-logo {
+  top: calc(var(--cover-video-h) + 22px);
+}
+
+.cover-mobile-logo-floated {
+  top: calc(var(--cover-video-h) - 8px);
+}
+
+@media (max-height: 700px) {
+  .cover-mobile-shell {
+    --cover-video-h: clamp(200px, 50vh, 380px);
+    --cover-fade-h: min(18%, 72px);
+  }
+}
+
+/* iPad / tablet: video completo sin recorte */
+.cover-tablet-shell {
+  --cover-video-h: min(calc(100vw * 16 / 9), 78vh);
+  --cover-fade-h: 0px;
+}
+
+.cover-tablet-shell .cover-mobile-video {
+  background: #0f1419;
+}
+
+.cover-tablet-shell .cover-mobile-video-fade {
+  display: none;
+}
+
+/* Respaldo: si el split de escritorio se monta en pantallas chicas, apilar video + texto */
+@media (max-width: 1099px) {
+  .cover-desktop-split {
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 100vh;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .cover-desktop-split > div {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+
+  .cover-desktop-split > div:first-child {
+    height: clamp(220px, 58vh, 480px) !important;
+    min-height: clamp(220px, 58vh, 480px);
+  }
+}

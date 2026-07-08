@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 
 import MagnesioBeamsBackground from '../ui/MagnesioBeamsBackground'
 import MagnesioCoverVideo from '../ui/MagnesioCoverVideo'
@@ -10,6 +10,16 @@ const DEFAULT_LEGAL =
 
 /** Panel de texto coverTheme neon-dark (referencia clínica premium). */
 const REF_PANEL_BG = '#050F2E'
+const COVER_MOBILE_MAX = 640
+
+function readIsMobileCover() {
+  if (typeof window === 'undefined') return true
+  const width = Math.min(
+    window.innerWidth,
+    document.documentElement?.clientWidth || window.innerWidth
+  )
+  return width <= COVER_MOBILE_MAX
+}
 
 const DEFAULT_MAGNESIO_SUBTITLE_KEYS = ['75%', 'subóptimos', 'magnesio']
 
@@ -956,11 +966,11 @@ function PanelRayosDeLuz({ neon }) {
 }
 
 export default function TestCover({ data, onStart, onIniciar }) {
-  const [isMobile, setIsMobile] = useState(false)
+  const [isMobile, setIsMobile] = useState(true)
   const [saliendo, setSaliendo] = useState(false)
 
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 641)
+  useLayoutEffect(() => {
+    const check = () => setIsMobile(readIsMobileCover())
     check()
     window.addEventListener('resize', check)
     return () => window.removeEventListener('resize', check)
@@ -1600,6 +1610,7 @@ export default function TestCover({ data, onStart, onIniciar }) {
     <>
       {COVER_STYLES}
       <div
+        className="cover-desktop-split"
         onMouseMove={handleMouseMove}
         style={{
           width: '100vw',
