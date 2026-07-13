@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 export const MAGNESIO_COVER_VIDEO_URL =
-  'https://res.cloudinary.com/dtqn1cqpj/video/upload/v1780883474/VID-20260607-WA0017_ghfjxr.mp4'
+  'https://cdn.shopify.com/videos/c/o/v/ba1d5c7fd34145029cfadede444b46e4.mp4'
 
 const CYAN = '#00E5FF'
 

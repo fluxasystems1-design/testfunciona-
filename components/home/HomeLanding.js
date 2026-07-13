@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import MagnesioCoverVideo from '../ui/MagnesioCoverVideo'
 
 const HOME_VIDEO_URL =
-  'https://res.cloudinary.com/dtqn1cqpj/video/upload/v1780883647/VID-20260605-WA0011_n4p0bc.mp4'
+  'https://cdn.shopify.com/videos/c/o/v/58895d697e1a419e809edaae52ec5870.mp4'
 
 const CYAN = '#00E5FF'
 const BRAND_PURPLE = '#A78BFA'
